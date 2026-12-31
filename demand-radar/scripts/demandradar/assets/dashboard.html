@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求雷达 · 全网获客看板</title>
+<style>
+  :root {
+    --ink: #14212b;
+    --muted: #687684;
+    --line: #dde5ea;
+    --bg: #f3f6f8;
+    --card: #ffffff;
+    --navy: #0d2233;
+    --navy-2: #15344a;
+    --green: #1b7b58;
+    --green-soft: #e6f4ee;
+    --amber: #9a6100;
+    --amber-soft: #fff3dc;
+    --grey: #566573;
+    --grey-soft: #eef2f5;
+    --red: #a33a3a;
+    --red-soft: #fbeaea;
+    --focus: #2a7de1;
+    --shadow: 0 10px 30px rgba(15, 38, 54, .06);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  .topbar {
+    background: radial-gradient(circle at 15% 20%, rgba(80, 200, 160, .18), transparent 35%), linear-gradient(120deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 18px clamp(18px, 4vw, 52px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(145deg, #67e3b7, #1b9b73);
+    color: #05251b; display: grid; place-items: center;
+    font-weight: 900; letter-spacing: -.04em; font-size: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px rgba(0,0,0,.25);
+  }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .01em; }
+  .brand p { margin: 2px 0 0; color: #b8cbd8; font-size: 12px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .updated { font-size: 12px; color: #b8cbd8; }
+  .btn {
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
+  .btn-light {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .btn-light:hover { background: #f5f9fb; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 52px) 64px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f5fbf8 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .eyebrow { margin: 0 0 8px; color: var(--green); font-weight: 700; font-size: 11px; letter-spacing: .16em; }
+  .hero h2 { margin: 0; font-size: clamp(21px, 2.5vw, 30px); letter-spacing: -.02em; line-height: 1.25; }
+  .hero .desc { margin: 10px 0 0; color: var(--muted); max-width: 740px; }
+  .hero .profile { margin-top: 12px; color: #426070; font-size: 12px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(98px, 1fr)); gap: 10px; min-width: min(100%, 440px); }
+  .stat {
+    border: 1px solid #dfeae5; background: #ffffff; border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 3px 10px rgba(15, 38, 54, .03);
+  }
+  .stat .num { font-size: 23px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .stat .lbl { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .notice { margin: 16px 0 0; padding: 10px 14px; border: 1px solid #f0d99c; background: #fff9ea; color: #74510a; border-radius: 10px; font-size: 12px; }
+  .coverage {
+    margin: 14px 0 0; padding: 13px 16px; background: #fff;
+    border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 12px rgba(15, 38, 54, .03);
+  }
+  .coverage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+  .coverage-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .coverage-count { color: var(--green); font-weight: 700; margin-left: 4px; }
+  .coverage-note { color: var(--muted); font-size: 11px; }
+  .coverage-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .channel-pill {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e1e9ee;
+    border-radius: 999px; background: #f5f8fa; color: #526471; padding: 4px 9px;
+    font-size: 12px; line-height: 1.4; transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .channel-pill b { font-size: 11px; min-width: 17px; padding: 0 5px; border-radius: 999px; background: #e7edf1; color: #60727f; text-align: center; font-variant-numeric: tabular-nums; }
+  .channel-pill:hover { border-color: #b9d8cb; background: #f1f9f5; color: #155f45; }
+  .channel-pill.has-leads { background: #eef9f4; border-color: #d5eee4; color: #155f45; }
+  .channel-pill.has-leads b { background: #d5eee4; color: #155f45; }
+  .channel-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .channel-pill.active b { background: rgba(255,255,255,.22); color: #fff; }
+  .toolbar {
+    margin: 20px 0 16px; display: grid;
+    grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(115px, .65fr)) auto;
+    gap: 10px; align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 9px 11px; outline: none;
+  }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(42,125,225,.12); }
+  .search-wrap { position: relative; }
+  .search-wrap::before { content: "⌕"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #91a0ad; font-size: 18px; pointer-events: none; }
+  .search-wrap input { padding-left: 32px; }
+  .list { display: grid; gap: 14px; }
+  .lead-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 38, 54, .04);
+    border-left: 5px solid #b8c6d0;
+  }
+  .lead-card.grade-A { border-left-color: var(--green); }
+  .lead-card.grade-B { border-left-color: #d3982d; }
+  .lead-card.grade-C { border-left-color: #aeb9c3; }
+  .lead-card.rejected { opacity: .72; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .badge.grade-A, .badge.qualified { background: var(--green-soft); color: var(--green); }
+  .badge.grade-B, .badge.maybe { background: var(--amber-soft); color: var(--amber); }
+  .badge.grade-C, .badge.unreviewed { background: var(--grey-soft); color: var(--grey); }
+  .badge.reject { background: var(--red-soft); color: var(--red); }
+  .badge.source { background: #eaf2fb; color: #245c98; }
+  .badge.kind { background: #f0ecfb; color: #5c3da4; }
+  .score { font-weight: 800; font-size: 18px; letter-spacing: -.02em; margin-right: 2px; }
+  .date-text { color: var(--muted); font-size: 12px; }
+  .title { margin: 11px 0 7px; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; }
+  .snippet { margin: 0; color: #435463; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.8em; overflow: hidden; }
+  .snippet.clip { position: relative; }
+  .reason-row, .review-row, .contact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .reason-chip { background: #f3f7f9; color: #40525f; border: 1px solid #e6edf1; border-radius: 8px; padding: 2px 7px; font-size: 11px; }
+  .contact-chip { background: #eef9f4; color: #155f45; border: 1px solid #d5eee4; border-radius: 8px; padding: 2px 8px; font-size: 11px; }
+  .review-text { font-size: 12px; color: #526471; margin-top: 8px; }
+  .notes { font-size: 12px; color: #526471; background: #f8fafb; border: 1px dashed #d8e2e8; padding: 8px 10px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; }
+  details.reply { margin-top: 12px; border: 1px solid #dcebe4; background: #f7fcf9; border-radius: 10px; padding: 0 12px; }
+  details.reply summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: #1b6049; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.reply summary::-webkit-details-marker { display: none; }
+  details.reply summary::before { content: "▸"; font-size: 17px; color: #4b9b7f; }
+  details.reply[open] summary::before { content: "▾"; }
+  details.reply summary span { font-weight: 500; font-size: 11px; color: #6f8f82; }
+  .reply-text { white-space: pre-wrap; overflow-wrap: anywhere; color: #25453a; font-size: 13px; padding: 2px 0 10px; border-top: 1px dashed #d3e7dd; }
+  .reply-actions { padding-bottom: 10px; }
+  .copy-btn { border: 1px solid #c7e2d6; background: #fff; color: #196448; border-radius: 8px; padding: 5px 9px; font-size: 12px; }
+  .copy-btn:hover { background: #eefaf4; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f5; }
+  .meta { color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .status-box { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .status-box select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--ink); }
+  .empty { background: #fff; border: 1px dashed #c9d7e0; border-radius: 14px; padding: 40px 24px; text-align: center; color: var(--muted); }
+  .empty code { background: #f3f6f8; border: 1px solid #e2eaef; border-radius: 6px; padding: 2px 6px; color: #2d4b5d; }
+  .load-more { display: flex; justify-content: center; margin-top: 16px; }
+  footer { max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 52px) 36px; color: #778794; font-size: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #122a3b; color: #fff; border-radius: 999px; padding: 10px 18px;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25); font-size: 13px; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 980px) {
+    .toolbar { grid-template-columns: 1fr 1fr 1fr; }
+    .search-wrap { grid-column: 1 / -1; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); width: 100%; }
+  }
+  @media (max-width: 620px) {
+    .topbar { padding: 14px 16px; }
+    main { padding: 18px 12px 48px; }
+    .hero { padding: 18px; }
+    .toolbar { grid-template-columns: 1fr; }
+    .lead-card { padding: 15px; }
+    .title { font-size: 16px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">DR</div>
+    <div>
+      <h1>需求雷达 <span style="font-weight:400;font-size:13px;color:#b8cbd8">· 全网获客</span></h1>
+      <p><span>__PRODUCT_NAME_HTML__</span> · 全渠道需求信号看板</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="updated">数据时间：__GENERATED_AT__</span>
+    <button class="btn" id="refreshBtn" type="button" hidden>刷新数据</button>
+    <button class="btn" id="exportBtn" type="button">导出当前筛选 CSV</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">ALL-WEB LEAD RADAR</p>
+      <h2>把全网正在提问、比较、找供应商的人，变成可跟进的机会。</h2>
+      <p class="desc">聚合全网搜索、问答社区、短视频/社交平台、外包与招标渠道、海外社区等公开需求信号。先筛选、再复核、最后人工触达。</p>
+      <div class="profile">目标客户：__TARGET_PROFILE_HTML__</div>
+    </div>
+    <div class="stat-grid" id="statGrid">__STATIC_STATS_HTML__</div>
+  </section>
+
+  <div class="notice" id="staticNotice" hidden>
+    静态报告：筛选、复制回复和 CSV 导出可用；状态修改只在当前页面会话生效。运行 <code>demandradar serve</code> 可把状态写回工作区。
+  </div>
+
+  <section class="coverage" id="coverageSection" aria-label="已启用渠道" hidden>
+    <div class="coverage-head">
+      <div class="coverage-title">已启用渠道<span class="coverage-count" id="coverageCount"></span></div>
+      <div class="coverage-note">数字是当前线索数；0 表示已启用但还没有该来源的线索。点击渠道可按来源筛选。</div>
+    </div>
+    <div class="coverage-list" id="coverageList"></div>
+  </section>
+
+  <section class="toolbar" aria-label="筛选线索">
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="搜索标题、摘要、作者、联系方式…" autocomplete="off">
+    </div>
+    <select id="gradeFilter" aria-label="评级">
+      <option value="">全部评级</option>
+      <option value="A">A 级</option>
+      <option value="B">B 级</option>
+      <option value="C">C 级</option>
+    </select>
+    <select id="verdictFilter" aria-label="复核状态">
+      <option value="">全部复核状态</option>
+      <option value="qualified">确认有效</option>
+      <option value="maybe">可能有效</option>
+      <option value="unreviewed">待复核</option>
+      <option value="reject">无效</option>
+    </select>
+    <select id="statusFilter" aria-label="跟进状态">
+      <option value="">全部跟进状态</option>
+    </select>
+    <select id="sourceFilter" aria-label="来源渠道">
+      <option value="">全部来源</option>
+    </select>
+    <select id="sortSelect" aria-label="排序">
+      <option value="score">按评分从高到低</option>
+      <option value="date">按发布时间从新到旧</option>
+      <option value="seen">按发现时间从新到旧</option>
+    </select>
+  </section>
+
+  <noscript><p class="notice">当前阅读器未运行脚本：已为你展示静态线索和回复草稿；筛选、复制和状态切换需启用脚本。</p></noscript>
+  <section class="list" id="leadList" aria-live="polite">__STATIC_LEADS_HTML__</section>
+  <div class="empty" id="emptyState" hidden>
+    <div style="font-size:32px;line-height:1;margin-bottom:8px">⌕</div>
+    <strong>还没有匹配的线索</strong>
+    <p>先运行 <code>plan</code> 生成全渠道搜索词，用 WorkBuddy / DeepSeek Harness 的联网搜索采集，再用 <code>import</code> 或 <code>add</code> 入库。</p>
+  </div>
+  <div class="load-more"><button class="btn-light" id="loadMoreBtn" type="button" hidden>加载更多</button></div>
+</main>
+
+<footer>
+  只处理公开可访问的信息；不登录绕过、不抓付费墙、不自动群发。评分与模板回复只用于排序和起草，发送前请人工核对原帖与平台规则。
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.__DR_SERVED__ = __SERVE_MODE__;
+window.__DR_DATA__ = __DR_DATA_JSON__;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const STATUS_LABELS = {
+    new: "新线索", reviewing: "复核中", contacted: "已触达", replied: "已回复",
+    qualified: "已确认商机", won: "已成交", ignored: "已忽略"
+  };
+  const VERDICT_LABELS = {
+    unreviewed: "待复核", qualified: "确认有效", maybe: "可能有效", reject: "无效"
+  };
+  const URGENCY_LABELS = { unknown: "未知", low: "低", medium: "中", high: "高" };
+  const KIND_LABELS = { demand: "需求信号", company: "目标公司" };
+
+  const state = {
+    data: window.__DR_DATA__ || { leads: [], stats: {}, config: {}, generated_at: "" },
+    served: !!window.__DR_SERVED__,
+    filters: { q: "", grade: "", verdict: "", status: "", source: "", sort: "score" },
+    visibleLimit: 30
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    list: $("leadList"), empty: $("emptyState"), stats: $("statGrid"),
+    search: $("searchInput"), grade: $("gradeFilter"), verdict: $("verdictFilter"),
+    status: $("statusFilter"), source: $("sourceFilter"), sort: $("sortSelect"),
+    loadMore: $("loadMoreBtn"), staticNotice: $("staticNotice"), toast: $("toast"),
+    refresh: $("refreshBtn"), export: $("exportBtn"),
+    coverageSection: $("coverageSection"), coverageList: $("coverageList"), coverageCount: $("coverageCount")
+  };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(value) {
+    try {
+      const u = new URL(String(value || ""));
+      if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch (e) {}
+    return "#";
+  }
+
+  function dateLabel(value) {
+    const s = String(value || "").trim();
+    if (!s) return "日期未知";
+    const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : s.slice(0, 16);
+  }
+
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add("show");
+    window.clearTimeout(toast._timer);
+    toast._timer = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+  }
+
+  function currentLeads() {
+    return (state.data && Array.isArray(state.data.leads)) ? state.data.leads : [];
+  }
+
+  function leadById(id) {
+    return currentLeads().find((lead) => lead.id === id) || null;
+  }
+
+  function computeStats() {
+    const leads = currentLeads();
+    const byGrade = { A: 0, B: 0, C: 0 };
+    let contacts = 0, unreviewed = 0, qualified = 0, newWeek = 0;
+    const now = Date.now();
+    leads.forEach((lead) => {
+      byGrade[lead.grade] = (byGrade[lead.grade] || 0) + 1;
+      const contactsObj = lead.contacts || {};
+      if (["emails", "phones", "wechat", "telegram", "whatsapp"].some((key) => (contactsObj[key] || []).length)) contacts += 1;
+      const verdict = (lead.review || {}).verdict || "unreviewed";
+      if (verdict === "unreviewed") unreviewed += 1;
+      if (verdict === "qualified") qualified += 1;
+      const seen = Date.parse(lead.first_seen_at || "");
+      if (!Number.isNaN(seen) && now - seen <= 7 * 86400000) newWeek += 1;
+    });
+    return { total: leads.length, byGrade, contacts, unreviewed, qualified, newWeek };
+  }
+
+  function renderStats() {
+    const s = computeStats();
+    const cards = [
+      [s.total, "全网线索"],
+      [s.byGrade.A, "A 级优先"],
+      [s.unreviewed, "待语义复核"],
+      [s.contacts, "有公开联系方式"]
+    ];
+    els.stats.innerHTML = cards.map(([num, label]) =>
+      `<div class="stat"><div class="num">${esc(num)}</div><div class="lbl">${esc(label)}</div></div>`
+    ).join("");
+  }
+
+  function enabledChannels() {
+    const cfg = state.data && state.data.config;
+    return cfg && Array.isArray(cfg.channels) ? cfg.channels : [];
+  }
+
+  function sourceCounts() {
+    const counts = {};
+    currentLeads().forEach((lead) => {
+      const id = lead.source || "web";
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function renderCoverage() {
+    const channels = enabledChannels();
+    if (!channels.length) {
+      els.coverageSection.hidden = true;
+      return;
+    }
+    const counts = sourceCounts();
+    els.coverageSection.hidden = false;
+    els.coverageCount.textContent = `· ${channels.length} 个`;
+    els.coverageList.innerHTML = channels.map((channel) => {
+      const id = String(channel.id || "");
+      const count = counts[id] || 0;
+      const active = state.filters.source === id;
+      const modes = (channel.modes || []).map((mode) => KIND_LABELS[mode] || mode).join("、");
+      return `<button type="button" class="channel-pill${count ? " has-leads" : ""}${active ? " active" : ""}" data-channel="${esc(id)}" aria-pressed="${active ? "true" : "false"}" title="适用模式：${esc(modes || "需求信号")}">${esc(channel.label || channel.short || id)}<b>${esc(count)}</b></button>`;
+    }).join("");
+  }
+
+  function buildSelectOptions() {
+    const leads = currentLeads();
+    const statuses = Array.from(new Set(leads.map((lead) => lead.status || "new")));
+    const counts = sourceCounts();
+    const sources = [];
+    const seen = new Set();
+    enabledChannels().forEach((channel) => {
+      const id = String(channel.id || "");
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        sources.push([id, channel.label || channel.short || id]);
+      }
+    });
+    leads.forEach((lead) => {
+      const id = lead.source || "web";
+      if (!seen.has(id)) {
+        seen.add(id);
+        sources.push([id, lead.source_label || id]);
+      }
+    });
+    els.status.innerHTML = `<option value="">全部跟进状态</option>` +
+      statuses.map((s) => `<option value="${esc(s)}">${esc(STATUS_LABELS[s] || s)}</option>`).join("");
+    els.source.innerHTML = `<option value="">全部来源</option>` +
+      sources.map(([id, label]) => `<option value="${esc(id)}">${esc(label)}（${esc(counts[id] || 0)}）</option>`).join("");
+    els.status.value = state.filters.status;
+    els.source.value = state.filters.source;
+    state.filters.status = els.status.value;
+    state.filters.source = els.source.value;
+  }
+
+  function filterLeads() {
+    const f = state.filters;
+    const q = f.q.trim().toLowerCase();
+    let leads = currentLeads().filter((lead) => {
+      const review = lead.review || {};
+      if (f.grade && lead.grade !== f.grade) return false;
+      if (f.verdict && (review.verdict || "unreviewed") !== f.verdict) return false;
+      if (f.status && (lead.status || "new") !== f.status) return false;
+      if (f.source && lead.source !== f.source) return false;
+      if (q) {
+        const contacts = lead.contacts || {};
+        const hay = [
+          lead.title, lead.snippet, lead.author, lead.source_label, lead.notes,
+          (lead.score_reasons || []).join(" "), (lead.queries || []).join(" "),
+          lead.review && lead.review.reason,
+          ...(contacts.emails || []), ...(contacts.phones || []),
+          ...(contacts.wechat || []), ...(contacts.telegram || []), ...(contacts.whatsapp || [])
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const byScore = (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0);
+    if (f.sort === "date") {
+      leads.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")) || byScore(a, b));
+    } else if (f.sort === "seen") {
+      leads.sort((a, b) => String(b.first_seen_at || "").localeCompare(String(a.first_seen_at || "")) || byScore(a, b));
+    } else {
+      leads.sort((a, b) => {
+        const ar = ((a.review || {}).verdict === "reject") ? 1 : 0;
+        const br = ((b.review || {}).verdict === "reject") ? 1 : 0;
+        return ar - br || byScore(a, b);
+      });
+    }
+    return leads;
+  }
+
+  function contactChips(lead) {
+    const contacts = lead.contacts || {};
+    const chips = [];
+    (contacts.emails || []).forEach((v) => chips.push(`<span class="contact-chip">✉ ${esc(v)}</span>`));
+    (contacts.phones || []).forEach((v) => chips.push(`<span class="contact-chip">☎ ${esc(v)}</span>`));
+    (contacts.wechat || []).forEach((v) => chips.push(`<span class="contact-chip">微信 ${esc(v)}</span>`));
+    (contacts.telegram || []).forEach((v) => chips.push(`<span class="contact-chip">TG ${esc(v)}</span>`));
+    (contacts.whatsapp || []).forEach((v) => chips.push(`<span class="contact-chip">WA ${esc(v)}</span>`));
+    if (!chips.length) return "";
+    return `<div class="contact-row">${chips.join("")}</div>`;
+  }
+
+  function statusOptions(selected) {
+    const current = selected || "new";
+    return Object.keys(STATUS_LABELS).map((s) =>
+      `<option value="${esc(s)}"${s === current ? " selected" : ""}>${esc(STATUS_LABELS[s])}</option>`
+    ).join("");
+  }
+
+  function leadCard(lead) {
+    const review = lead.review || {};
+    const verdict = review.verdict || "unreviewed";
+    const grade = ["A", "B", "C"].includes(lead.grade) ? lead.grade : "C";
+    const reply = lead.reply || lead.draft || "";
+    const reasons = lead.score_reasons || [];
+    const detected = lead.matched_keywords || [];
+    const contactsHtml = contactChips(lead);
+    const reviewLine = verdict !== "unreviewed"
+      ? `<div class="review-text"><strong>语义复核：</strong>${esc(VERDICT_LABELS[verdict] || verdict)}（紧急度：${esc(URGENCY_LABELS[review.urgency] || "未知")}）${review.reason ? " — " + esc(review.reason) : ""}</div>`
+      : "";
+    const replyHtml = reply
+      ? `<details class="reply"><summary>建议回复 <span>${lead.reply ? "已人工/Agent 复核" : "模板草稿，需个性化"}</span></summary>
+          <div class="reply-text">${esc(reply)}</div>
+          <div class="reply-actions"><button class="copy-btn" type="button" data-copy-id="${esc(lead.id)}">复制到剪贴板</button></div>
+        </details>`
+      : "";
+    const notesHtml = lead.notes ? `<div class="notes">${esc(lead.notes)}</div>` : "";
+    const title = esc(lead.title || "未命名线索");
+    const link = safeUrl(lead.url);
+    return `<article class="lead-card grade-${grade}${verdict === "reject" ? " rejected" : ""}" data-id="${esc(lead.id)}">
+      <div class="card-top">
+        <div class="badges">
+          <span class="score">${esc(lead.score)}</span>
+          <span class="badge grade-${grade}">${grade} 级</span>
+          <span class="badge source">${esc(lead.source_label || lead.source || "未知来源")}</span>
+          <span class="badge kind">${esc(KIND_LABELS[lead.kind] || lead.kind || "需求信号")}</span>
+          <span class="badge ${esc(verdict)}">${esc(VERDICT_LABELS[verdict] || verdict)}</span>
+          <span class="date-text">${esc(dateLabel(lead.published_at))}</span>
+        </div>
+        <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+      </div>
+      <h3 class="title">${link === "#" ? title : `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${title}</a>`}</h3>
+      ${lead.snippet ? `<p class="snippet clip">${esc(lead.snippet)}</p>` : ""}
+      ${reasons.length ? `<div class="reason-row">${reasons.map((r) => `<span class="reason-chip">${esc(r)}</span>`).join("")}</div>` : ""}
+      ${detected.length ? `<div class="reason-row">${detected.slice(0, 6).map((r) => `<span class="reason-chip">关键词：${esc(r)}</span>`).join("")}</div>` : ""}
+      ${reviewLine}
+      ${contactsHtml}
+      ${notesHtml}
+      ${replyHtml}
+      <div class="card-foot">
+        <div class="meta">
+          ${lead.author ? `<span>作者：@${esc(lead.author)}</span>` : ""}
+          ${lead.kind === "company" && lead.url ? `<span>${esc(lead.url)}</span>` : ""}
+        </div>
+        <label class="status-box">跟进状态
+          <select class="status-select" data-id="${esc(lead.id)}">${statusOptions(lead.status)}</select>
+        </label>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    renderStats();
+    renderCoverage();
+    const leads = filterLeads();
+    const shown = leads.slice(0, state.visibleLimit);
+    els.list.innerHTML = shown.map(leadCard).join("");
+    els.empty.hidden = leads.length !== 0;
+    els.loadMore.hidden = leads.length <= state.visibleLimit;
+    if (leads.length > state.visibleLimit) {
+      els.loadMore.textContent = `加载更多（还有 ${leads.length - state.visibleLimit} 条）`;
+    }
+  }
+
+  function bindEvents() {
+    els.search.addEventListener("input", (e) => {
+      state.filters.q = e.target.value;
+      state.visibleLimit = 30;
+      render();
+    });
+    const selectBindings = [
+      ["grade", els.grade], ["verdict", els.verdict], ["status", els.status],
+      ["source", els.source], ["sort", els.sort]
+    ];
+    selectBindings.forEach(([key, el]) => {
+      el.addEventListener("change", (e) => {
+        state.filters[key] = e.target.value;
+        state.visibleLimit = 30;
+        render();
+      });
+    });
+    els.coverageList.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-channel]");
+      if (!button) return;
+      const next = state.filters.source === button.dataset.channel ? "" : button.dataset.channel;
+      state.filters.source = next;
+      els.source.value = next;
+      state.visibleLimit = 30;
+      render();
+    });
+    els.loadMore.addEventListener("click", () => {
+      state.visibleLimit += 30;
+      render();
+    });
+    els.list.addEventListener("change", (e) => {
+      const select = e.target.closest(".status-select");
+      if (!select) return;
+      updateStatus(select.dataset.id, select.value, select);
+    });
+    els.list.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-copy-id]");
+      if (!button) return;
+      const lead = leadById(button.dataset.copyId);
+      const text = lead ? (lead.reply || lead.draft || "") : "";
+      if (!text) return;
+      copyText(text).then(() => toast("回复已复制")).catch(() => toast("复制失败，请手动选择文本"));
+    });
+    els.export.addEventListener("click", exportFilteredCsv);
+    els.refresh.addEventListener("click", refreshData);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    if (!ok) throw new Error("copy failed");
+  }
+
+  function updateStatus(id, status, select) {
+    const lead = leadById(id);
+    if (!lead) return;
+    const previous = lead.status;
+    lead.status = status;
+    if (!state.served) {
+      toast("静态报告：状态只在本次页面会话生效");
+      return;
+    }
+    fetch("/api/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: id, status: status })
+    }).then((response) => {
+      if (!response.ok) throw new Error("update failed");
+      return response.json();
+    }).then(() => {
+      toast("状态已保存");
+      render();
+    }).catch(() => {
+      lead.status = previous;
+      if (select) select.value = previous;
+      toast("保存失败，请检查本地服务");
+    });
+  }
+
+  async function refreshData() {
+    if (!state.served) return;
+    try {
+      const response = await fetch("/api/leads", { cache: "no-store" });
+      if (!response.ok) throw new Error("refresh failed");
+      const data = await response.json();
+      if (data && Array.isArray(data.leads)) {
+        state.data.leads = data.leads;
+        state.data.stats = data.stats || state.data.stats;
+        buildSelectOptions();
+        render();
+        toast("数据已刷新");
+      }
+    } catch (e) {
+      toast("刷新失败，可能是本地服务已停止");
+    }
+  }
+
+  function csvEscape(value) {
+    let s = String(value == null ? "" : value);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type: type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportFilteredCsv() {
+    const leads = filterLeads();
+    const headers = ["ID", "标题", "链接", "类型", "来源", "作者", "发布时间", "评分", "评级", "跟进状态", "复核结论", "复核理由", "邮箱", "电话", "微信", "Telegram", "WhatsApp", "评分依据", "摘要", "建议回复", "搜索词", "备注"];
+    const rows = leads.map((lead) => {
+      const contacts = lead.contacts || {};
+      const review = lead.review || {};
+      return [
+        lead.id, lead.title, lead.url, KIND_LABELS[lead.kind] || lead.kind,
+        lead.source_label || lead.source, lead.author, dateLabel(lead.published_at),
+        lead.score, lead.grade, STATUS_LABELS[lead.status] || lead.status,
+        VERDICT_LABELS[review.verdict] || review.verdict, review.reason,
+        (contacts.emails || []).join("; "), (contacts.phones || []).join("; "),
+        (contacts.wechat || []).join("; "), (contacts.telegram || []).join("; "),
+        (contacts.whatsapp || []).join("; "), (lead.score_reasons || []).join("; "),
+        lead.snippet, lead.reply || lead.draft || "", (lead.queries || []).join(" | "), lead.notes
+      ];
+    });
+    const content = "\ufeff" + [headers, ...rows].map((row) => row.map(csvEscape).join(",")).join("\r\n");
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(content, `demand-radar-${stamp}.csv`, "text/csv;charset=utf-8");
+    toast(`已导出 ${leads.length} 条线索`);
+  }
+
+  function initialise() {
+    if (state.served) {
+      els.refresh.hidden = false;
+      els.staticNotice.hidden = true;
+    } else {
+      els.staticNotice.hidden = false;
+    }
+    buildSelectOptions();
+    render();
+    bindEvents();
+  }
+
+  initialise();
+})();
+</script>
+</body>
+</html>

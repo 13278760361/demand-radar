@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求雷达 · 全网获客看板</title>
+<style>
+  :root {
+    --ink: #14212b;
+    --muted: #687684;
+    --line: #dde5ea;
+    --bg: #f3f6f8;
+    --card: #ffffff;
+    --navy: #0d2233;
+    --navy-2: #15344a;
+    --green: #1b7b58;
+    --green-soft: #e6f4ee;
+    --amber: #9a6100;
+    --amber-soft: #fff3dc;
+    --grey: #566573;
+    --grey-soft: #eef2f5;
+    --red: #a33a3a;
+    --red-soft: #fbeaea;
+    --focus: #2a7de1;
+    --shadow: 0 10px 30px rgba(15, 38, 54, .06);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  .topbar {
+    background: radial-gradient(circle at 15% 20%, rgba(80, 200, 160, .18), transparent 35%), linear-gradient(120deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 18px clamp(18px, 4vw, 52px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(145deg, #67e3b7, #1b9b73);
+    color: #05251b; display: grid; place-items: center;
+    font-weight: 900; letter-spacing: -.04em; font-size: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px rgba(0,0,0,.25);
+  }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .01em; }
+  .brand p { margin: 2px 0 0; color: #b8cbd8; font-size: 12px; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .updated { font-size: 12px; color: #b8cbd8; }
+  .btn {
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
+  .btn-light {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .btn-light:hover { background: #f5f9fb; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 52px) 64px; }
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f5fbf8 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .eyebrow { margin: 0 0 8px; color: var(--green); font-weight: 700; font-size: 11px; letter-spacing: .16em; }
+  .hero h2 { margin: 0; font-size: clamp(21px, 2.5vw, 30px); letter-spacing: -.02em; line-height: 1.25; }
+  .hero .desc { margin: 10px 0 0; color: var(--muted); max-width: 740px; }
+  .hero .profile { margin-top: 12px; color: #426070; font-size: 12px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(98px, 1fr)); gap: 10px; min-width: min(100%, 440px); }
+  .stat {
+    border: 1px solid #dfeae5; background: #ffffff; border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 3px 10px rgba(15, 38, 54, .03);
+  }
+  .stat .num { font-size: 23px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .stat .lbl { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .notice { margin: 16px 0 0; padding: 10px 14px; border: 1px solid #f0d99c; background: #fff9ea; color: #74510a; border-radius: 10px; font-size: 12px; }
+  .coverage {
+    margin: 14px 0 0; padding: 13px 16px; background: #fff;
+    border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 12px rgba(15, 38, 54, .03);
+  }
+  .coverage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+  .coverage-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .coverage-count { color: var(--green); font-weight: 700; margin-left: 4px; }
+  .coverage-note { color: var(--muted); font-size: 11px; }
+  .coverage-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .channel-pill {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e1e9ee;
+    border-radius: 999px; background: #f5f8fa; color: #526471; padding: 4px 9px;
+    font-size: 12px; line-height: 1.4; transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .channel-pill b { font-size: 11px; min-width: 17px; padding: 0 5px; border-radius: 999px; background: #e7edf1; color: #60727f; text-align: center; font-variant-numeric: tabular-nums; }
+  .channel-pill:hover { border-color: #b9d8cb; background: #f1f9f5; color: #155f45; }
+  .channel-pill.has-leads { background: #eef9f4; border-color: #d5eee4; color: #155f45; }
+  .channel-pill.has-leads b { background: #d5eee4; color: #155f45; }
+  .channel-pill.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .channel-pill.active b { background: rgba(255,255,255,.22); color: #fff; }
+  .toolbar {
+    margin: 20px 0 16px; display: grid;
+    grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(115px, .65fr)) auto;
+    gap: 10px; align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 9px 11px; outline: none;
+  }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(42,125,225,.12); }
+  .search-wrap { position: relative; }
+  .search-wrap::before { content: "⌕"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #91a0ad; font-size: 18px; pointer-events: none; }
+  .search-wrap input { padding-left: 32px; }
+  .list { display: grid; gap: 14px; }
+  .lead-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; box-shadow: 0 4px 14px rgba(15, 38, 54, .04);
+    border-left: 5px solid #b8c6d0;
+  }
+  .lead-card.grade-A { border-left-color: var(--green); }
+  .lead-card.grade-B { border-left-color: #d3982d; }
+  .lead-card.grade-C { border-left-color: #aeb9c3; }
+  .lead-card.rejected { opacity: .72; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .badge.grade-A, .badge.qualified { background: var(--green-soft); color: var(--green); }
+  .badge.grade-B, .badge.maybe { background: var(--amber-soft); color: var(--amber); }
+  .badge.grade-C, .badge.unreviewed { background: var(--grey-soft); color: var(--grey); }
+  .badge.reject { background: var(--red-soft); color: var(--red); }
+  .badge.source { background: #eaf2fb; color: #245c98; }
+  .badge.kind { background: #f0ecfb; color: #5c3da4; }
+  .score { font-weight: 800; font-size: 18px; letter-spacing: -.02em; margin-right: 2px; }
+  .date-text { color: var(--muted); font-size: 12px; }
+  .title { margin: 11px 0 7px; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; }
+  .snippet { margin: 0; color: #435463; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.8em; overflow: hidden; }
+  .snippet.clip { position: relative; }
+  .reason-row, .review-row, .contact-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .reason-chip { background: #f3f7f9; color: #40525f; border: 1px solid #e6edf1; border-radius: 8px; padding: 2px 7px; font-size: 11px; }
+  .contact-chip { background: #eef9f4; color: #155f45; border: 1px solid #d5eee4; border-radius: 8px; padding: 2px 8px; font-size: 11px; }
+  .review-text { font-size: 12px; color: #526471; margin-top: 8px; }
+  .notes { font-size: 12px; color: #526471; background: #f8fafb; border: 1px dashed #d8e2e8; padding: 8px 10px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; }
+  details.reply { margin-top: 12px; border: 1px solid #dcebe4; background: #f7fcf9; border-radius: 10px; padding: 0 12px; }
+  details.reply summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: #1b6049; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.reply summary::-webkit-details-marker { display: none; }
+  details.reply summary::before { content: "▸"; font-size: 17px; color: #4b9b7f; }
+  details.reply[open] summary::before { content: "▾"; }
+  details.reply summary span { font-weight: 500; font-size: 11px; color: #6f8f82; }
+  .reply-text { white-space: pre-wrap; overflow-wrap: anywhere; color: #25453a; font-size: 13px; padding: 2px 0 10px; border-top: 1px dashed #d3e7dd; }
+  .reply-actions { padding-bottom: 10px; }
+  .copy-btn { border: 1px solid #c7e2d6; background: #fff; color: #196448; border-radius: 8px; padding: 5px 9px; font-size: 12px; }
+  .copy-btn:hover { background: #eefaf4; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f5; }
+  .meta { color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .status-box { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .status-box select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--ink); }
+  .empty { background: #fff; border: 1px dashed #c9d7e0; border-radius: 14px; padding: 40px 24px; text-align: center; color: var(--muted); }
+  .empty code { background: #f3f6f8; border: 1px solid #e2eaef; border-radius: 6px; padding: 2px 6px; color: #2d4b5d; }
+  .load-more { display: flex; justify-content: center; margin-top: 16px; }
+  footer { max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 52px) 36px; color: #778794; font-size: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #122a3b; color: #fff; border-radius: 999px; padding: 10px 18px;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25); font-size: 13px; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 980px) {
+    .toolbar { grid-template-columns: 1fr 1fr 1fr; }
+    .search-wrap { grid-column: 1 / -1; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); width: 100%; }
+  }
+  @media (max-width: 620px) {
+    .topbar { padding: 14px 16px; }
+    main { padding: 18px 12px 48px; }
+    .hero { padding: 18px; }
+    .toolbar { grid-template-columns: 1fr; }
+    .lead-card { padding: 15px; }
+    .title { font-size: 16px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">DR</div>
+    <div>
+      <h1>需求雷达 <span style="font-weight:400;font-size:13px;color:#b8cbd8">· 全网获客</span></h1>
+      <p><span>AI 客服机器人</span> · 全渠道需求信号看板</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="updated">数据时间：2026-12-19 22:47</span>
+    <button class="btn" id="refreshBtn" type="button" hidden>刷新数据</button>
+    <button class="btn" id="exportBtn" type="button">导出当前筛选 CSV</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">ALL-WEB LEAD RADAR</p>
+      <h2>把全网正在提问、比较、找供应商的人，变成可跟进的机会。</h2>
+      <p class="desc">聚合全网搜索、问答社区、短视频/社交平台、外包与招标渠道、海外社区等公开需求信号。先筛选、再复核、最后人工触达。</p>
+      <div class="profile">目标客户：跨境电商独立站卖家、DTC 品牌、客服团队 1-10 人的中小团队</div>
+    </div>
+    <div class="stat-grid" id="statGrid"><div class="stat"><div class="num">14</div><div class="lbl">全网线索</div></div><div class="stat"><div class="num">7</div><div class="lbl">A 级优先</div></div><div class="stat"><div class="num">0</div><div class="lbl">待语义复核</div></div><div class="stat"><div class="num">0</div><div class="lbl">有公开联系方式</div></div></div>
+  </section>
+
+  <div class="notice" id="staticNotice" hidden>
+    静态报告：筛选、复制回复和 CSV 导出可用；状态修改只在当前页面会话生效。运行 <code>demandradar serve</code> 可把状态写回工作区。
+  </div>
+
+  <section class="coverage" id="coverageSection" aria-label="已启用渠道" hidden>
+    <div class="coverage-head">
+      <div class="coverage-title">已启用渠道<span class="coverage-count" id="coverageCount"></span></div>
+      <div class="coverage-note">数字是当前线索数；0 表示已启用但还没有该来源的线索。点击渠道可按来源筛选。</div>
+    </div>
+    <div class="coverage-list" id="coverageList"></div>
+  </section>
+
+  <section class="toolbar" aria-label="筛选线索">
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="搜索标题、摘要、作者、联系方式…" autocomplete="off">
+    </div>
+    <select id="gradeFilter" aria-label="评级">
+      <option value="">全部评级</option>
+      <option value="A">A 级</option>
+      <option value="B">B 级</option>
+      <option value="C">C 级</option>
+    </select>
+    <select id="verdictFilter" aria-label="复核状态">
+      <option value="">全部复核状态</option>
+      <option value="qualified">确认有效</option>
+      <option value="maybe">可能有效</option>
+      <option value="unreviewed">待复核</option>
+      <option value="reject">无效</option>
+    </select>
+    <select id="statusFilter" aria-label="跟进状态">
+      <option value="">全部跟进状态</option>
+    </select>
+    <select id="sourceFilter" aria-label="来源渠道">
+      <option value="">全部来源</option>
+    </select>
+    <select id="sortSelect" aria-label="排序">
+      <option value="score">按评分从高到低</option>
+      <option value="date">按发布时间从新到旧</option>
+      <option value="seen">按发现时间从新到旧</option>
+    </select>
+  </section>
+
+  <noscript><p class="notice">当前阅读器未运行脚本：已为你展示静态线索和回复草稿；筛选、复制和状态切换需启用脚本。</p></noscript>
+  <section class="list" id="leadList" aria-live="polite"><article class="lead-card grade-A" data-id="ld_436342501934">
+<div class="card-top"><div class="badges">
+<span class="score">91</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">中国企业名录/工商信息</span>
+<span class="badge kind">目标公司</span>
+<span class="badge maybe">可能有效</span>
+<span class="date-text">2026-12-16</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">深圳市某独立站电商有限公司</h3>
+<p class="snippet clip">主营 Shopify 独立站与 DTC 品牌出海，正在招聘客服，计划扩张东南亚市场。</p>
+<div class="reason-row"><span class="reason-chip">匹配目标行业：独立站、DTC、Shopify</span><span class="reason-chip">匹配目标地区：东南亚</span><span class="reason-chip">命中扩张/采购信号：招聘、扩张、出海</span><span class="reason-chip">约 3 天前发布</span><span class="reason-chip">来源可信度：中国企业名录/工商信息</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：独立站</span><span class="reason-chip">关键词：DTC</span><span class="reason-chip">关键词：Shopify</span><span class="reason-chip">关键词：招聘</span><span class="reason-chip">关键词：扩张</span><span class="reason-chip">关键词：出海</span></div>
+<div class="review-text"><strong>语义复核：</strong>可能有效（紧急度：中） — 公司画像匹配，正在招聘客服并计划扩张，但尚未明确采购需求。</div>
+
+<div class="card-foot">
+<div class="meta"></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_9d8b0cf8ad69">
+<div class="card-top"><div class="badges">
+<span class="score">87</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">抖音</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-17</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">独立站夜间客服扛不住了，求推荐能自动回复的 AI 客服工具</h3>
+<p class="snippet clip">做 Shopify 独立站和 DTC 出海，客服回复慢、夜里没人回消息。有没有好用的客服机器人或客服自动化工具？预算每月 500 内，支持多语言最好。</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：求推荐、预算</span><span class="reason-chip">命中相关表达：好用、工具</span><span class="reason-chip">匹配产品关键词：AI 客服、客服机器人、客服自动化</span><span class="reason-chip">命中客户痛点：客服回复慢</span><span class="reason-chip">约 2 天前发布</span><span class="reason-chip">来源可信度：抖音</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span><span class="reason-chip">关键词：客服机器人</span><span class="reason-chip">关键词：客服自动化</span><span class="reason-chip">关键词：客服回复慢</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：中） — 独立站卖家明确求推荐 AI 客服，夜间无人回复、预算和工具需求具体。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">你好阿凯，看到你说独立站夜间客服接不住，预算每月 500 内。可以先按每天夜间咨询量，把订单、物流、退换货这些高频问题分成能自动回复和必须转人工两类，再判断 AI 客服能覆盖多少。需要的话我发你一个简单的估算表。</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@跨境阿凯</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_3fba948d9ad0">
+<div class="card-top"><div class="badges">
+<span class="score">85</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">快手</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-15</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">快手小店咨询太多，求推荐客服机器人，人工客服成本太高了</h3>
+<p class="snippet clip">刚开始做快手小店，咨询量上来了，人工客服成本高，夜里没人回消息。想找 AI 客服或客服自动化工具，主要回复售前售后常见问题。</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：求推荐、想找</span><span class="reason-chip">命中相关表达：工具</span><span class="reason-chip">匹配产品关键词：AI 客服、客服机器人、客服自动化</span><span class="reason-chip">命中客户痛点：人工客服成本高</span><span class="reason-chip">约 4 天前发布</span><span class="reason-chip">来源可信度：快手</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span><span class="reason-chip">关键词：客服机器人</span><span class="reason-chip">关键词：客服自动化</span><span class="reason-chip">关键词：人工客服成本高</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：中） — 快手小店店主明确求推荐客服机器人，咨询量上升且人工客服成本高。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">你好阿芳，看到你的快手小店咨询变多、人工客服成本高。建议先整理最近一周咨询最多的 20 个问题；如果大多是发货、物流、退换货等重复问题，客服机器人通常可以先承接这一部分，复杂问题再转人工。需要的话我可以帮你按常见问题清单梳理。</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@小店店主阿芳</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_2e6759234445">
+<div class="card-top"><div class="badges">
+<span class="score">84</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">知乎</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-18</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">求推荐适合 Shopify 独立站的 AI 客服，能夜间自动回复吗？</h3>
+<p class="snippet clip">我们做独立站，客服回复慢，夜里没人回消息。求推荐 AI 客服或客服机器人，预算每月 500 内，最好支持多语言。</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：求推荐、预算</span><span class="reason-chip">匹配产品关键词：AI 客服、客服机器人</span><span class="reason-chip">命中客户痛点：客服回复慢</span><span class="reason-chip">约 1 天前发布</span><span class="reason-chip">来源可信度：知乎</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span><span class="reason-chip">关键词：客服机器人</span><span class="reason-chip">关键词：客服回复慢</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：高） — 明确求推荐，预算、夜间场景和多语言需求都很清楚。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">你好小陈，看到你在找适合 Shopify 独立站的 AI 客服，预算每月 500 内，还要覆盖夜间。我们可以按这个场景给你做一个 7 天试用对比，重点看夜间自动回复和多语言效果。方便的话我先把配置清单发你？</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@跨境小陈</span></div>
+<div class="status-box">跟进状态：已触达</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_2b34671bc533">
+<div class="card-top"><div class="badges">
+<span class="score">81</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">Reddit</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-16</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">Looking for an AI customer support tool for our Shopify store (Gorgias alternative)</h3>
+<p class="snippet clip">We run a small DTC store and Gorgias is getting expensive. Looking for an AI customer support tool that can handle after-hours chats. Budget around $100/mo. Any recommendations?</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：looking for、alternative、budget</span><span class="reason-chip">命中相关表达：tool</span><span class="reason-chip">匹配产品关键词：AI customer support</span><span class="reason-chip">约 3 天前发布</span><span class="reason-chip">来源可信度：Reddit</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI customer support</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：中） — 正在找 Gorgias 替代品，给出了预算和使用场景。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">Hi — saw your post about replacing Gorgias for a small DTC store. We help Shopify stores cover after-hours chats with AI. Happy to share a short comparison based on your ~$100/mo budget and current volume, no call needed.</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@shopify_founder</span></div>
+<div class="status-box">跟进状态：复核中</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_0f0586f3f7b8">
+<div class="card-top"><div class="badges">
+<span class="score">75</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">小红书</span>
+<span class="badge kind">需求信号</span>
+<span class="badge maybe">可能有效</span>
+<span class="date-text">2026-12-15</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">想找靠谱的客服外包团队，有推荐吗？</h3>
+<p class="snippet clip">最近咨询量上来了，想找客服外包团队，最好也懂 AI 客服工具。有推荐的吗？</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：想找、外包</span><span class="reason-chip">命中相关表达：推荐、工具</span><span class="reason-chip">匹配产品关键词：AI 客服</span><span class="reason-chip">约 4 天前发布</span><span class="reason-chip">来源可信度：小红书</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span></div>
+<div class="review-text"><strong>语义复核：</strong>可能有效（紧急度：中） — 在找客服外包团队，也可能接受 AI 客服工具，需先确认预算与方式。</div>
+
+<div class="card-foot">
+<div class="meta"><span>作者：@小鱼做跨境</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-A" data-id="ld_6e02bd99043e">
+<div class="card-top"><div class="badges">
+<span class="score">71</span>
+<span class="badge grade-A">A 级</span>
+<span class="badge source">小红书</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-17</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">客服机器人哪家好？人工客服成本太高了</h3>
+<p class="snippet clip">做 DTC 独立站的姐妹们，有没有好用的客服机器人推荐？人工客服成本高，夜间咨询也接不住。</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：哪家好</span><span class="reason-chip">命中相关表达：好用、推荐</span><span class="reason-chip">匹配产品关键词：客服机器人</span><span class="reason-chip">命中客户痛点：人工客服成本高</span><span class="reason-chip">约 2 天前发布</span><span class="reason-chip">来源可信度：小红书</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：客服机器人</span><span class="reason-chip">关键词：人工客服成本高</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：高） — 明确在找客服机器人，人工成本高、夜间无人接待的痛点具体。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">你好 Mia，看到你提到人工客服成本高、夜间咨询接不住。我们做面向独立站的 AI 客服，想先确认一下：你现在每天大概有多少条夜间咨询？如果方便，我可以发你一个按这个量级估算的方案。</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@Mia_出海笔记</span></div>
+<div class="status-box">跟进状态：已触达</div>
+</div></article>
+<article class="lead-card grade-B" data-id="ld_4bdb2828c965">
+<div class="card-top"><div class="badges">
+<span class="score">69</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">知乎</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-12</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">Zendesk 太贵了，小团队想换客服系统</h3>
+<p class="snippet clip">Zendesk 对 5 人小团队太贵，想找一个平替，最好能自动回复常见问题，支持中英文。</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：想找、平替、想换</span><span class="reason-chip">约 7 天前发布</span><span class="reason-chip">来源可信度：知乎</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：中） — 明确在找 Zendesk 平替，对价格敏感，适合小团队方案。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">你好阿杰，看到你想给 5 人小团队换掉 Zendesk，重点看自动回复和中英文支持。我们可以先按你的常见问题量做一个对比，看看哪些问题适合交给 AI、哪些保留人工。需要的话我发你一份。</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@小团队阿杰</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-B" data-id="ld_73b564a46b3e">
+<div class="card-top"><div class="badges">
+<span class="score">61</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">X (Twitter)</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-14</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">Anyone using AI support automation for a DTC brand?</h3>
+<p class="snippet clip">We need 24/7 coverage for customer service but can&#x27;t afford a night shift. Anyone using AI support automation? Looking for something that works with Shopify.</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：looking for、anyone using</span><span class="reason-chip">命中相关表达：service</span><span class="reason-chip">约 5 天前发布</span><span class="reason-chip">来源可信度：X (Twitter)</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：中） — 明确需要 24/7 客服覆盖，正在比较 AI 客服方案。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">Hi Anna — saw you&#x27;re looking for 24/7 customer service coverage without a night shift. We work with DTC brands on Shopify. I can send a short breakdown of what AI can handle vs. when a human should step in — would that be useful?</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@dtc_anna</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-B" data-id="ld_583213cc274d">
+<div class="card-top"><div class="badges">
+<span class="score">54</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">Upwork 等自由职业平台</span>
+<span class="badge kind">需求信号</span>
+<span class="badge qualified">确认有效</span>
+<span class="date-text">2026-12-18</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">Need someone to set up AI customer service for ecommerce store</h3>
+<p class="snippet clip">Project: configure AI customer service for a Shopify store, including multilingual replies and night coverage. Budget $500. Need help from someone who has done this before.</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：budget</span><span class="reason-chip">命中相关表达：help、service</span><span class="reason-chip">约 1 天前发布</span><span class="reason-chip">来源可信度：Upwork 等自由职业平台</span></div>
+<div class="review-text"><strong>语义复核：</strong>确认有效（紧急度：高） — 公开项目需求，预算明确，属于高意向采购。</div>
+
+<details class="reply"><summary>建议回复 <span>已人工/Agent 复核</span></summary>
+<div class="reply-text">Hi — I saw your project to set up AI customer service for a Shopify store. We&#x27;ve done similar multilingual, after-hours setups. I can share a short implementation plan and a fixed quote for the $500 scope. Would you like me to send it over?</div>
+</details>
+<div class="card-foot">
+<div class="meta"><span>作者：@client_219</span></div>
+<div class="status-box">跟进状态：已触达</div>
+</div></article>
+<article class="lead-card grade-B" data-id="ld_db7683375a47">
+<div class="card-top"><div class="badges">
+<span class="score">49</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">Reddit</span>
+<span class="badge kind">需求信号</span>
+<span class="badge maybe">可能有效</span>
+<span class="date-text">2026-12-04</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">How do you handle customer service at night?</h3>
+<p class="snippet clip">We&#x27;re a small DTC brand and support volume is growing. Curious how other teams handle customer service at night without hiring a full shift.</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：hiring</span><span class="reason-chip">命中相关表达：service</span><span class="reason-chip">约 15 天前发布</span><span class="reason-chip">来源可信度：Reddit</span></div>
+<div class="review-text"><strong>语义复核：</strong>可能有效（紧急度：低） — 在讨论夜间客服做法，有痛点但未明确找工具或服务。</div>
+
+<div class="card-foot">
+<div class="meta"><span>作者：@small_store_ops</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-B" data-id="ld_46c69d54519d">
+<div class="card-top"><div class="badges">
+<span class="score">45</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">LinkedIn</span>
+<span class="badge kind">需求信号</span>
+<span class="badge maybe">可能有效</span>
+<span class="date-text">2026-12-09</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">DTC 品牌招聘客服负责人，正在搭建海外客服团队</h3>
+<p class="snippet clip">We are hiring a customer support lead for our DTC brand. The team is expanding overseas and needs to improve response time and multilingual support.</p>
+<div class="reason-row"><span class="reason-chip">命中高意向表达：hiring</span><span class="reason-chip">约 10 天前发布</span><span class="reason-chip">来源可信度：LinkedIn</span></div>
+<div class="review-text"><strong>语义复核：</strong>可能有效（紧急度：中） — 在扩招客服团队，可能正在评估工具，但原文没有直接询问采购。</div>
+
+<div class="card-foot">
+<div class="meta"><span>作者：@Hiring Manager</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-B rejected" data-id="ld_b34c346f5521">
+<div class="card-top"><div class="badges">
+<span class="score">54</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">小红书</span>
+<span class="badge kind">需求信号</span>
+<span class="badge reject">无效</span>
+<span class="date-text">2026-11-19</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">客服机器人好用吗？分享下我们的踩坑经历</h3>
+<p class="snippet clip">聊聊我们使用客服机器人的经验，踩过的一些坑，以及人工客服和 AI 客服如何配合。</p>
+<div class="reason-row"><span class="reason-chip">命中相关表达：如何、好用</span><span class="reason-chip">匹配产品关键词：AI 客服、客服机器人</span><span class="reason-chip">约 30 天前发布</span><span class="reason-chip">来源可信度：小红书</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span><span class="reason-chip">关键词：客服机器人</span></div>
+<div class="review-text"><strong>语义复核：</strong>无效（紧急度：低） — 经验分享内容，没有明确购买/求助意图。</div>
+
+<div class="card-foot">
+<div class="meta"><span>作者：@运营小周</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article>
+<article class="lead-card grade-B rejected" data-id="ld_c9c20b1d156e">
+<div class="card-top"><div class="badges">
+<span class="score">49</span>
+<span class="badge grade-B">B 级</span>
+<span class="badge source">微信公众号文章</span>
+<span class="badge kind">需求信号</span>
+<span class="badge reject">无效</span>
+<span class="date-text">2026-11-29</span>
+</div>
+<a href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+</div>
+<h3 class="title">跨境电商客服自动化趋势与案例解读</h3>
+<p class="snippet clip">本文盘点跨境电商客服自动化趋势，并介绍 AI 客服机器人在独立站的应用案例。</p>
+<div class="reason-row"><span class="reason-chip">匹配产品关键词：AI 客服、客服机器人、客服自动化</span><span class="reason-chip">约 20 天前发布</span><span class="reason-chip">来源可信度：微信公众号文章</span></div>
+<div class="reason-row"><span class="reason-chip">关键词：AI 客服</span><span class="reason-chip">关键词：客服机器人</span><span class="reason-chip">关键词：客服自动化</span></div>
+<div class="review-text"><strong>语义复核：</strong>无效（紧急度：低） — 行业趋势文章，不是潜在客户在表达需求。</div>
+
+<div class="card-foot">
+<div class="meta"><span>作者：@行业观察</span></div>
+<div class="status-box">跟进状态：新线索</div>
+</div></article></section>
+  <div class="empty" id="emptyState" hidden>
+    <div style="font-size:32px;line-height:1;margin-bottom:8px">⌕</div>
+    <strong>还没有匹配的线索</strong>
+    <p>先运行 <code>plan</code> 生成全渠道搜索词，用 WorkBuddy / DeepSeek Harness 的联网搜索采集，再用 <code>import</code> 或 <code>add</code> 入库。</p>
+  </div>
+  <div class="load-more"><button class="btn-light" id="loadMoreBtn" type="button" hidden>加载更多</button></div>
+</main>
+
+<footer>
+  只处理公开可访问的信息；不登录绕过、不抓付费墙、不自动群发。评分与模板回复只用于排序和起草，发送前请人工核对原帖与平台规则。
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.__DR_SERVED__ = false;
+window.__DR_DATA__ = {"leads": [{"id": "ld_2e6759234445", "kind": "demand", "title": "求推荐适合 Shopify 独立站的 AI 客服，能夜间自动回复吗？", "url": "", "snippet": "我们做独立站，客服回复慢，夜里没人回消息。求推荐 AI 客服或客服机器人，预算每月 500 内，最好支持多语言。", "author": "跨境小陈", "author_url": "", "published_at": "2026-12-18T14:47:55Z", "source": "zhihu", "source_label": "知乎", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 84, "grade": "A", "score_reasons": ["命中高意向表达：求推荐、预算", "匹配产品关键词：AI 客服、客服机器人", "命中客户痛点：客服回复慢", "约 1 天前发布", "来源可信度：知乎"], "matched_keywords": ["AI 客服", "客服机器人", "客服回复慢"], "matched_intent": ["求推荐", "预算"], "status": "contacted", "notes": "", "draft": "", "reply": "你好小陈，看到你在找适合 Shopify 独立站的 AI 客服，预算每月 500 内，还要覆盖夜间。我们可以按这个场景给你做一个 7 天试用对比，重点看夜间自动回复和多语言效果。方便的话我先把配置清单发你？", "review": {"verdict": "qualified", "reason": "明确求推荐，预算、夜间场景和多语言需求都很清楚。", "urgency": "high", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["求推荐 AI 客服"], "query_ids": ["q_a3d645db5e"], "sources": ["zhihu"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 30, "fit_points": 25, "recency_points": 15, "source_points": 9, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_6e02bd99043e", "kind": "demand", "title": "客服机器人哪家好？人工客服成本太高了", "url": "", "snippet": "做 DTC 独立站的姐妹们，有没有好用的客服机器人推荐？人工客服成本高，夜间咨询也接不住。", "author": "Mia_出海笔记", "author_url": "", "published_at": "2026-12-17T14:47:55Z", "source": "xiaohongshu", "source_label": "小红书", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 71, "grade": "A", "score_reasons": ["命中高意向表达：哪家好", "命中相关表达：好用、推荐", "匹配产品关键词：客服机器人", "命中客户痛点：人工客服成本高", "约 2 天前发布", "来源可信度：小红书"], "matched_keywords": ["客服机器人", "人工客服成本高"], "matched_intent": ["哪家好"], "status": "contacted", "notes": "", "draft": "", "reply": "你好 Mia，看到你提到人工客服成本高、夜间咨询接不住。我们做面向独立站的 AI 客服，想先确认一下：你现在每天大概有多少条夜间咨询？如果方便，我可以发你一个按这个量级估算的方案。", "review": {"verdict": "qualified", "reason": "明确在找客服机器人，人工成本高、夜间无人接待的痛点具体。", "urgency": "high", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["客服机器人 哪家好"], "query_ids": ["q_89ec8ddeb5"], "sources": ["xiaohongshu"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 25, "fit_points": 18, "recency_points": 15, "source_points": 8, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_2b34671bc533", "kind": "demand", "title": "Looking for an AI customer support tool for our Shopify store (Gorgias alternative)", "url": "", "snippet": "We run a small DTC store and Gorgias is getting expensive. Looking for an AI customer support tool that can handle after-hours chats. Budget around $100/mo. Any recommendations?", "author": "shopify_founder", "author_url": "", "published_at": "2026-12-16T14:47:55Z", "source": "reddit", "source_label": "Reddit", "language": "en", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 81, "grade": "A", "score_reasons": ["命中高意向表达：looking for、alternative、budget", "命中相关表达：tool", "匹配产品关键词：AI customer support", "约 3 天前发布", "来源可信度：Reddit"], "matched_keywords": ["AI customer support"], "matched_intent": ["looking for", "alternative", "budget"], "status": "reviewing", "notes": "", "draft": "", "reply": "Hi — saw your post about replacing Gorgias for a small DTC store. We help Shopify stores cover after-hours chats with AI. Happy to share a short comparison based on your ~$100/mo budget and current volume, no call needed.", "review": {"verdict": "qualified", "reason": "正在找 Gorgias 替代品，给出了预算和使用场景。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["looking for AI customer support"], "query_ids": ["q_3e1b5b07b4"], "sources": ["reddit"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 40, "fit_points": 12, "recency_points": 15, "source_points": 9, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_73b564a46b3e", "kind": "demand", "title": "Anyone using AI support automation for a DTC brand?", "url": "", "snippet": "We need 24/7 coverage for customer service but can't afford a night shift. Anyone using AI support automation? Looking for something that works with Shopify.", "author": "dtc_anna", "author_url": "", "published_at": "2026-12-14T14:47:55Z", "source": "x", "source_label": "X (Twitter)", "language": "en", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 61, "grade": "B", "score_reasons": ["命中高意向表达：looking for、anyone using", "命中相关表达：service", "约 5 天前发布", "来源可信度：X (Twitter)"], "matched_keywords": [], "matched_intent": ["looking for", "anyone using"], "status": "new", "notes": "", "draft": "", "reply": "Hi Anna — saw you're looking for 24/7 customer service coverage without a night shift. We work with DTC brands on Shopify. I can send a short breakdown of what AI can handle vs. when a human should step in — would that be useful?", "review": {"verdict": "qualified", "reason": "明确需要 24/7 客服覆盖，正在比较 AI 客服方案。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["Gorgias alternative"], "query_ids": ["q_90e464018c"], "sources": ["x"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 33, "fit_points": 0, "recency_points": 15, "source_points": 8, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_9d8b0cf8ad69", "kind": "demand", "title": "独立站夜间客服扛不住了，求推荐能自动回复的 AI 客服工具", "url": "", "snippet": "做 Shopify 独立站和 DTC 出海，客服回复慢、夜里没人回消息。有没有好用的客服机器人或客服自动化工具？预算每月 500 内，支持多语言最好。", "author": "跨境阿凯", "author_url": "", "published_at": "2026-12-17T14:47:55Z", "source": "douyin", "source_label": "抖音", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 87, "grade": "A", "score_reasons": ["命中高意向表达：求推荐、预算", "命中相关表达：好用、工具", "匹配产品关键词：AI 客服、客服机器人、客服自动化", "命中客户痛点：客服回复慢", "约 2 天前发布", "来源可信度：抖音"], "matched_keywords": ["AI 客服", "客服机器人", "客服自动化", "客服回复慢"], "matched_intent": ["求推荐", "预算"], "status": "new", "notes": "", "draft": "", "reply": "你好阿凯，看到你说独立站夜间客服接不住，预算每月 500 内。可以先按每天夜间咨询量，把订单、物流、退换货这些高频问题分成能自动回复和必须转人工两类，再判断 AI 客服能覆盖多少。需要的话我发你一个简单的估算表。", "review": {"verdict": "qualified", "reason": "独立站卖家明确求推荐 AI 客服，夜间无人回复、预算和工具需求具体。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["求推荐 AI 客服 site:douyin.com"], "query_ids": ["q_92aec790e9"], "sources": ["douyin"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 35, "fit_points": 25, "recency_points": 15, "source_points": 7, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_3fba948d9ad0", "kind": "demand", "title": "快手小店咨询太多，求推荐客服机器人，人工客服成本太高了", "url": "", "snippet": "刚开始做快手小店，咨询量上来了，人工客服成本高，夜里没人回消息。想找 AI 客服或客服自动化工具，主要回复售前售后常见问题。", "author": "小店店主阿芳", "author_url": "", "published_at": "2026-12-15T14:47:55Z", "source": "kuaishou", "source_label": "快手", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 85, "grade": "A", "score_reasons": ["命中高意向表达：求推荐、想找", "命中相关表达：工具", "匹配产品关键词：AI 客服、客服机器人、客服自动化", "命中客户痛点：人工客服成本高", "约 4 天前发布", "来源可信度：快手"], "matched_keywords": ["AI 客服", "客服机器人", "客服自动化", "人工客服成本高"], "matched_intent": ["求推荐", "想找"], "status": "new", "notes": "", "draft": "", "reply": "你好阿芳，看到你的快手小店咨询变多、人工客服成本高。建议先整理最近一周咨询最多的 20 个问题；如果大多是发货、物流、退换货等重复问题，客服机器人通常可以先承接这一部分，复杂问题再转人工。需要的话我可以帮你按常见问题清单梳理。", "review": {"verdict": "qualified", "reason": "快手小店店主明确求推荐客服机器人，咨询量上升且人工客服成本高。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["客服机器人 哪家好 (site:kuaishou.com OR site:gifshow.com)"], "query_ids": ["q_063ee20a27"], "sources": ["kuaishou"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 33, "fit_points": 25, "recency_points": 15, "source_points": 7, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_583213cc274d", "kind": "demand", "title": "Need someone to set up AI customer service for ecommerce store", "url": "", "snippet": "Project: configure AI customer service for a Shopify store, including multilingual replies and night coverage. Budget $500. Need help from someone who has done this before.", "author": "client_219", "author_url": "", "published_at": "2026-12-18T14:47:55Z", "source": "upwork", "source_label": "Upwork 等自由职业平台", "language": "en", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 54, "grade": "B", "score_reasons": ["命中高意向表达：budget", "命中相关表达：help、service", "约 1 天前发布", "来源可信度：Upwork 等自由职业平台"], "matched_keywords": [], "matched_intent": ["budget"], "status": "contacted", "notes": "", "draft": "", "reply": "Hi — I saw your project to set up AI customer service for a Shopify store. We've done similar multilingual, after-hours setups. I can share a short implementation plan and a fixed quote for the $500 scope. Would you like me to send it over?", "review": {"verdict": "qualified", "reason": "公开项目需求，预算明确，属于高意向采购。", "urgency": "high", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["AI 客服 外包"], "query_ids": ["q_a66777a644"], "sources": ["upwork"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 25, "fit_points": 0, "recency_points": 15, "source_points": 9, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_4bdb2828c965", "kind": "demand", "title": "Zendesk 太贵了，小团队想换客服系统", "url": "", "snippet": "Zendesk 对 5 人小团队太贵，想找一个平替，最好能自动回复常见问题，支持中英文。", "author": "小团队阿杰", "author_url": "", "published_at": "2026-12-12T14:47:55Z", "source": "zhihu", "source_label": "知乎", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 69, "grade": "B", "score_reasons": ["命中高意向表达：想找、平替、想换", "约 7 天前发布", "来源可信度：知乎"], "matched_keywords": [], "matched_intent": ["想找", "平替", "想换"], "status": "new", "notes": "", "draft": "", "reply": "你好阿杰，看到你想给 5 人小团队换掉 Zendesk，重点看自动回复和中英文支持。我们可以先按你的常见问题量做一个对比，看看哪些问题适合交给 AI、哪些保留人工。需要的话我发你一份。", "review": {"verdict": "qualified", "reason": "明确在找 Zendesk 平替，对价格敏感，适合小团队方案。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["Zendesk 替代"], "query_ids": ["q_aaa3d098ef"], "sources": ["zhihu"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 40, "fit_points": 0, "recency_points": 15, "source_points": 9, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_46c69d54519d", "kind": "demand", "title": "DTC 品牌招聘客服负责人，正在搭建海外客服团队", "url": "", "snippet": "We are hiring a customer support lead for our DTC brand. The team is expanding overseas and needs to improve response time and multilingual support.", "author": "Hiring Manager", "author_url": "", "published_at": "2026-12-09T14:47:55Z", "source": "linkedin", "source_label": "LinkedIn", "language": "en", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 45, "grade": "B", "score_reasons": ["命中高意向表达：hiring", "约 10 天前发布", "来源可信度：LinkedIn"], "matched_keywords": [], "matched_intent": ["hiring"], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "maybe", "reason": "在扩招客服团队，可能正在评估工具，但原文没有直接询问采购。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["招聘 客服"], "query_ids": ["q_e3a9a32fc9"], "sources": ["linkedin"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 20, "fit_points": 0, "recency_points": 12, "source_points": 8, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_c9c20b1d156e", "kind": "demand", "title": "跨境电商客服自动化趋势与案例解读", "url": "", "snippet": "本文盘点跨境电商客服自动化趋势，并介绍 AI 客服机器人在独立站的应用案例。", "author": "行业观察", "author_url": "", "published_at": "2026-11-29T14:47:55Z", "source": "wechat_articles", "source_label": "微信公众号文章", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 49, "grade": "B", "score_reasons": ["匹配产品关键词：AI 客服、客服机器人、客服自动化", "约 20 天前发布", "来源可信度：微信公众号文章"], "matched_keywords": ["AI 客服", "客服机器人", "客服自动化"], "matched_intent": [], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "reject", "reason": "行业趋势文章，不是潜在客户在表达需求。", "urgency": "low", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["跨境电商 客服自动化"], "query_ids": ["q_0edee772ef"], "sources": ["wechat_articles"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 0, "fit_points": 25, "recency_points": 12, "source_points": 7, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_0f0586f3f7b8", "kind": "demand", "title": "想找靠谱的客服外包团队，有推荐吗？", "url": "", "snippet": "最近咨询量上来了，想找客服外包团队，最好也懂 AI 客服工具。有推荐的吗？", "author": "小鱼做跨境", "author_url": "", "published_at": "2026-12-15T14:47:55Z", "source": "xiaohongshu", "source_label": "小红书", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 75, "grade": "A", "score_reasons": ["命中高意向表达：想找、外包", "命中相关表达：推荐、工具", "匹配产品关键词：AI 客服", "约 4 天前发布", "来源可信度：小红书"], "matched_keywords": ["AI 客服"], "matched_intent": ["想找", "外包"], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "maybe", "reason": "在找客服外包团队，也可能接受 AI 客服工具，需先确认预算与方式。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["客服外包 团队"], "query_ids": ["q_2cc5596f5d"], "sources": ["xiaohongshu"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 35, "fit_points": 12, "recency_points": 15, "source_points": 8, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_436342501934", "kind": "company", "title": "深圳市某独立站电商有限公司", "url": "", "snippet": "主营 Shopify 独立站与 DTC 品牌出海，正在招聘客服，计划扩张东南亚市场。", "author": "", "author_url": "", "published_at": "2026-12-16T14:47:55Z", "source": "cn_directories", "source_label": "中国企业名录/工商信息", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 91, "grade": "A", "score_reasons": ["匹配目标行业：独立站、DTC、Shopify", "匹配目标地区：东南亚", "命中扩张/采购信号：招聘、扩张、出海", "约 3 天前发布", "来源可信度：中国企业名录/工商信息"], "matched_keywords": ["独立站", "DTC", "Shopify", "招聘", "扩张", "出海"], "matched_intent": ["招聘", "扩张", "出海"], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "maybe", "reason": "公司画像匹配，正在招聘客服并计划扩张，但尚未明确采购需求。", "urgency": "medium", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["深圳 跨境电商 公司 名单"], "query_ids": ["q_a732cb9892"], "sources": ["cn_directories"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"fit_points": 30, "region_points": 10, "growth_points": 15, "recency_points": 10, "source_points": 6, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_db7683375a47", "kind": "demand", "title": "How do you handle customer service at night?", "url": "", "snippet": "We're a small DTC brand and support volume is growing. Curious how other teams handle customer service at night without hiring a full shift.", "author": "small_store_ops", "author_url": "", "published_at": "2026-12-04T14:47:55Z", "source": "reddit", "source_label": "Reddit", "language": "en", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 49, "grade": "B", "score_reasons": ["命中高意向表达：hiring", "命中相关表达：service", "约 15 天前发布", "来源可信度：Reddit"], "matched_keywords": [], "matched_intent": ["hiring"], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "maybe", "reason": "在讨论夜间客服做法，有痛点但未明确找工具或服务。", "urgency": "low", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["how to handle customer service at night"], "query_ids": ["q_03b0406cc1"], "sources": ["reddit"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 23, "fit_points": 0, "recency_points": 12, "source_points": 9, "contact_points": 0, "penalty": 0, "excluded": false}}, {"id": "ld_b34c346f5521", "kind": "demand", "title": "客服机器人好用吗？分享下我们的踩坑经历", "url": "", "snippet": "聊聊我们使用客服机器人的经验，踩过的一些坑，以及人工客服和 AI 客服如何配合。", "author": "运营小周", "author_url": "", "published_at": "2026-11-19T14:47:55Z", "source": "xiaohongshu", "source_label": "小红书", "language": "zh", "contacts": {"emails": [], "phones": [], "wechat": [], "telegram": [], "whatsapp": []}, "score": 54, "grade": "B", "score_reasons": ["命中相关表达：如何、好用", "匹配产品关键词：AI 客服、客服机器人", "约 30 天前发布", "来源可信度：小红书"], "matched_keywords": ["AI 客服", "客服机器人"], "matched_intent": [], "status": "new", "notes": "", "draft": "", "reply": "", "review": {"verdict": "reject", "reason": "经验分享内容，没有明确购买/求助意图。", "urgency": "low", "reviewer": "demo", "reviewed_at": "2026-12-19T14:47:55Z"}, "queries": ["客服机器人 好用吗"], "query_ids": ["q_71c6359e31"], "sources": ["xiaohongshu"], "first_seen_at": "2026-12-19T14:47:55Z", "last_seen_at": "2026-12-19T14:47:55Z", "updated_at": "2026-12-19T14:47:55Z", "enrichment": {}, "signals": {"intent_points": 5, "fit_points": 24, "recency_points": 12, "source_points": 8, "contact_points": 0, "penalty": 0, "excluded": false}}], "stats": {"total": 14, "by_grade": {"A": 7, "B": 7, "C": 0}, "by_status": {"new": 10, "reviewing": 1, "contacted": 3, "replied": 0, "qualified": 0, "won": 0, "ignored": 0}, "by_verdict": {"unreviewed": 0, "qualified": 8, "maybe": 4, "reject": 2}, "by_kind": {"demand": 13, "company": 1}, "by_source": {"zhihu": 2, "xiaohongshu": 3, "reddit": 2, "x": 1, "douyin": 1, "kuaishou": 1, "upwork": 1, "linkedin": 1, "wechat_articles": 1, "cn_directories": 1}, "top_sources": [{"source": "xiaohongshu", "label": "小红书", "count": 3}, {"source": "reddit", "label": "Reddit", "count": 2}, {"source": "zhihu", "label": "知乎", "count": 2}, {"source": "cn_directories", "label": "中国企业名录/工商信息", "count": 1}, {"source": "douyin", "label": "抖音", "count": 1}, {"source": "kuaishou", "label": "快手", "count": 1}, {"source": "linkedin", "label": "LinkedIn", "count": 1}, {"source": "upwork", "label": "Upwork 等自由职业平台", "count": 1}], "with_contacts": 0, "new_in_7_days": 14, "queries": {"planned": 14, "done": 14}}, "config": {"product": {"name": "AI 客服机器人", "description": "面向跨境电商独立站的 AI 客服，自动回复售前售后问题，支持多语言和夜间值守。", "value_proposition": "7x24 小时自动接待，减少人工客服重复回复，提升响应速度。"}, "target": {"customer_profile": "跨境电商独立站卖家、DTC 品牌、客服团队 1-10 人的中小团队", "regions": ["中国大陆", "东南亚"], "languages": ["zh", "en"]}, "channels": [{"id": "web", "label": "全网搜索", "short": "全网", "modes": ["demand", "company"]}, {"id": "zhihu", "label": "知乎", "short": "知乎", "modes": ["demand"]}, {"id": "xiaohongshu", "label": "小红书", "short": "小红书", "modes": ["demand"]}, {"id": "douyin", "label": "抖音", "short": "抖音", "modes": ["demand"]}, {"id": "kuaishou", "label": "快手", "short": "快手", "modes": ["demand"]}, {"id": "weibo", "label": "微博", "short": "微博", "modes": ["demand"]}, {"id": "tieba", "label": "百度贴吧", "short": "贴吧", "modes": ["demand"]}, {"id": "v2ex", "label": "V2EX", "short": "V2EX", "modes": ["demand"]}, {"id": "xianyu", "label": "闲鱼", "short": "闲鱼", "modes": ["demand"]}, {"id": "zbj", "label": "猪八戒等服务外包平台", "short": "外包平台", "modes": ["demand"]}, {"id": "procurement", "label": "政府采购/招标", "short": "招标采购", "modes": ["demand"]}, {"id": "wechat_articles", "label": "微信公众号文章", "short": "公众号", "modes": ["demand"]}, {"id": "reddit", "label": "Reddit", "short": "Reddit", "modes": ["demand"]}, {"id": "x", "label": "X (Twitter)", "short": "X", "modes": ["demand"]}, {"id": "linkedin", "label": "LinkedIn", "short": "LinkedIn", "modes": ["demand", "company"]}, {"id": "quora", "label": "Quora", "short": "Quora", "modes": ["demand"]}, {"id": "upwork", "label": "Upwork 等自由职业平台", "short": "Upwork", "modes": ["demand"]}, {"id": "indiehackers", "label": "Indie Hackers", "short": "IndieHackers", "modes": ["demand"]}, {"id": "hackernews", "label": "Hacker News", "short": "Hacker News", "modes": ["demand"]}, {"id": "producthunt", "label": "Product Hunt", "short": "Product Hunt", "modes": ["demand"]}, {"id": "facebook", "label": "Facebook 群组/主页", "short": "Facebook", "modes": ["demand"]}, {"id": "youtube", "label": "YouTube", "short": "YouTube", "modes": ["demand"]}, {"id": "cn_directories", "label": "中国企业名录/工商信息", "short": "企业名录", "modes": ["company"]}, {"id": "global_directories", "label": "海外企业名录/点评站", "short": "海外名录", "modes": ["company"]}, {"id": "crunchbase", "label": "Crunchbase", "short": "Crunchbase", "modes": ["company"]}, {"id": "yelp", "label": "Yelp", "short": "Yelp", "modes": ["company"]}]}, "generated_at": "2026-12-19T14:47:55Z"};
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const STATUS_LABELS = {
+    new: "新线索", reviewing: "复核中", contacted: "已触达", replied: "已回复",
+    qualified: "已确认商机", won: "已成交", ignored: "已忽略"
+  };
+  const VERDICT_LABELS = {
+    unreviewed: "待复核", qualified: "确认有效", maybe: "可能有效", reject: "无效"
+  };
+  const URGENCY_LABELS = { unknown: "未知", low: "低", medium: "中", high: "高" };
+  const KIND_LABELS = { demand: "需求信号", company: "目标公司" };
+
+  const state = {
+    data: window.__DR_DATA__ || { leads: [], stats: {}, config: {}, generated_at: "" },
+    served: !!window.__DR_SERVED__,
+    filters: { q: "", grade: "", verdict: "", status: "", source: "", sort: "score" },
+    visibleLimit: 30
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    list: $("leadList"), empty: $("emptyState"), stats: $("statGrid"),
+    search: $("searchInput"), grade: $("gradeFilter"), verdict: $("verdictFilter"),
+    status: $("statusFilter"), source: $("sourceFilter"), sort: $("sortSelect"),
+    loadMore: $("loadMoreBtn"), staticNotice: $("staticNotice"), toast: $("toast"),
+    refresh: $("refreshBtn"), export: $("exportBtn"),
+    coverageSection: $("coverageSection"), coverageList: $("coverageList"), coverageCount: $("coverageCount")
+  };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(value) {
+    try {
+      const u = new URL(String(value || ""));
+      if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch (e) {}
+    return "#";
+  }
+
+  function dateLabel(value) {
+    const s = String(value || "").trim();
+    if (!s) return "日期未知";
+    const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : s.slice(0, 16);
+  }
+
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add("show");
+    window.clearTimeout(toast._timer);
+    toast._timer = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+  }
+
+  function currentLeads() {
+    return (state.data && Array.isArray(state.data.leads)) ? state.data.leads : [];
+  }
+
+  function leadById(id) {
+    return currentLeads().find((lead) => lead.id === id) || null;
+  }
+
+  function computeStats() {
+    const leads = currentLeads();
+    const byGrade = { A: 0, B: 0, C: 0 };
+    let contacts = 0, unreviewed = 0, qualified = 0, newWeek = 0;
+    const now = Date.now();
+    leads.forEach((lead) => {
+      byGrade[lead.grade] = (byGrade[lead.grade] || 0) + 1;
+      const contactsObj = lead.contacts || {};
+      if (["emails", "phones", "wechat", "telegram", "whatsapp"].some((key) => (contactsObj[key] || []).length)) contacts += 1;
+      const verdict = (lead.review || {}).verdict || "unreviewed";
+      if (verdict === "unreviewed") unreviewed += 1;
+      if (verdict === "qualified") qualified += 1;
+      const seen = Date.parse(lead.first_seen_at || "");
+      if (!Number.isNaN(seen) && now - seen <= 7 * 86400000) newWeek += 1;
+    });
+    return { total: leads.length, byGrade, contacts, unreviewed, qualified, newWeek };
+  }
+
+  function renderStats() {
+    const s = computeStats();
+    const cards = [
+      [s.total, "全网线索"],
+      [s.byGrade.A, "A 级优先"],
+      [s.unreviewed, "待语义复核"],
+      [s.contacts, "有公开联系方式"]
+    ];
+    els.stats.innerHTML = cards.map(([num, label]) =>
+      `<div class="stat"><div class="num">${esc(num)}</div><div class="lbl">${esc(label)}</div></div>`
+    ).join("");
+  }
+
+  function enabledChannels() {
+    const cfg = state.data && state.data.config;
+    return cfg && Array.isArray(cfg.channels) ? cfg.channels : [];
+  }
+
+  function sourceCounts() {
+    const counts = {};
+    currentLeads().forEach((lead) => {
+      const id = lead.source || "web";
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function renderCoverage() {
+    const channels = enabledChannels();
+    if (!channels.length) {
+      els.coverageSection.hidden = true;
+      return;
+    }
+    const counts = sourceCounts();
+    els.coverageSection.hidden = false;
+    els.coverageCount.textContent = `· ${channels.length} 个`;
+    els.coverageList.innerHTML = channels.map((channel) => {
+      const id = String(channel.id || "");
+      const count = counts[id] || 0;
+      const active = state.filters.source === id;
+      const modes = (channel.modes || []).map((mode) => KIND_LABELS[mode] || mode).join("、");
+      return `<button type="button" class="channel-pill${count ? " has-leads" : ""}${active ? " active" : ""}" data-channel="${esc(id)}" aria-pressed="${active ? "true" : "false"}" title="适用模式：${esc(modes || "需求信号")}">${esc(channel.label || channel.short || id)}<b>${esc(count)}</b></button>`;
+    }).join("");
+  }
+
+  function buildSelectOptions() {
+    const leads = currentLeads();
+    const statuses = Array.from(new Set(leads.map((lead) => lead.status || "new")));
+    const counts = sourceCounts();
+    const sources = [];
+    const seen = new Set();
+    enabledChannels().forEach((channel) => {
+      const id = String(channel.id || "");
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        sources.push([id, channel.label || channel.short || id]);
+      }
+    });
+    leads.forEach((lead) => {
+      const id = lead.source || "web";
+      if (!seen.has(id)) {
+        seen.add(id);
+        sources.push([id, lead.source_label || id]);
+      }
+    });
+    els.status.innerHTML = `<option value="">全部跟进状态</option>` +
+      statuses.map((s) => `<option value="${esc(s)}">${esc(STATUS_LABELS[s] || s)}</option>`).join("");
+    els.source.innerHTML = `<option value="">全部来源</option>` +
+      sources.map(([id, label]) => `<option value="${esc(id)}">${esc(label)}（${esc(counts[id] || 0)}）</option>`).join("");
+    els.status.value = state.filters.status;
+    els.source.value = state.filters.source;
+    state.filters.status = els.status.value;
+    state.filters.source = els.source.value;
+  }
+
+  function filterLeads() {
+    const f = state.filters;
+    const q = f.q.trim().toLowerCase();
+    let leads = currentLeads().filter((lead) => {
+      const review = lead.review || {};
+      if (f.grade && lead.grade !== f.grade) return false;
+      if (f.verdict && (review.verdict || "unreviewed") !== f.verdict) return false;
+      if (f.status && (lead.status || "new") !== f.status) return false;
+      if (f.source && lead.source !== f.source) return false;
+      if (q) {
+        const contacts = lead.contacts || {};
+        const hay = [
+          lead.title, lead.snippet, lead.author, lead.source_label, lead.notes,
+          (lead.score_reasons || []).join(" "), (lead.queries || []).join(" "),
+          lead.review && lead.review.reason,
+          ...(contacts.emails || []), ...(contacts.phones || []),
+          ...(contacts.wechat || []), ...(contacts.telegram || []), ...(contacts.whatsapp || [])
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const byScore = (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0);
+    if (f.sort === "date") {
+      leads.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")) || byScore(a, b));
+    } else if (f.sort === "seen") {
+      leads.sort((a, b) => String(b.first_seen_at || "").localeCompare(String(a.first_seen_at || "")) || byScore(a, b));
+    } else {
+      leads.sort((a, b) => {
+        const ar = ((a.review || {}).verdict === "reject") ? 1 : 0;
+        const br = ((b.review || {}).verdict === "reject") ? 1 : 0;
+        return ar - br || byScore(a, b);
+      });
+    }
+    return leads;
+  }
+
+  function contactChips(lead) {
+    const contacts = lead.contacts || {};
+    const chips = [];
+    (contacts.emails || []).forEach((v) => chips.push(`<span class="contact-chip">✉ ${esc(v)}</span>`));
+    (contacts.phones || []).forEach((v) => chips.push(`<span class="contact-chip">☎ ${esc(v)}</span>`));
+    (contacts.wechat || []).forEach((v) => chips.push(`<span class="contact-chip">微信 ${esc(v)}</span>`));
+    (contacts.telegram || []).forEach((v) => chips.push(`<span class="contact-chip">TG ${esc(v)}</span>`));
+    (contacts.whatsapp || []).forEach((v) => chips.push(`<span class="contact-chip">WA ${esc(v)}</span>`));
+    if (!chips.length) return "";
+    return `<div class="contact-row">${chips.join("")}</div>`;
+  }
+
+  function statusOptions(selected) {
+    const current = selected || "new";
+    return Object.keys(STATUS_LABELS).map((s) =>
+      `<option value="${esc(s)}"${s === current ? " selected" : ""}>${esc(STATUS_LABELS[s])}</option>`
+    ).join("");
+  }
+
+  function leadCard(lead) {
+    const review = lead.review || {};
+    const verdict = review.verdict || "unreviewed";
+    const grade = ["A", "B", "C"].includes(lead.grade) ? lead.grade : "C";
+    const reply = lead.reply || lead.draft || "";
+    const reasons = lead.score_reasons || [];
+    const detected = lead.matched_keywords || [];
+    const contactsHtml = contactChips(lead);
+    const reviewLine = verdict !== "unreviewed"
+      ? `<div class="review-text"><strong>语义复核：</strong>${esc(VERDICT_LABELS[verdict] || verdict)}（紧急度：${esc(URGENCY_LABELS[review.urgency] || "未知")}）${review.reason ? " — " + esc(review.reason) : ""}</div>`
+      : "";
+    const replyHtml = reply
+      ? `<details class="reply"><summary>建议回复 <span>${lead.reply ? "已人工/Agent 复核" : "模板草稿，需个性化"}</span></summary>
+          <div class="reply-text">${esc(reply)}</div>
+          <div class="reply-actions"><button class="copy-btn" type="button" data-copy-id="${esc(lead.id)}">复制到剪贴板</button></div>
+        </details>`
+      : "";
+    const notesHtml = lead.notes ? `<div class="notes">${esc(lead.notes)}</div>` : "";
+    const title = esc(lead.title || "未命名线索");
+    const link = safeUrl(lead.url);
+    return `<article class="lead-card grade-${grade}${verdict === "reject" ? " rejected" : ""}" data-id="${esc(lead.id)}">
+      <div class="card-top">
+        <div class="badges">
+          <span class="score">${esc(lead.score)}</span>
+          <span class="badge grade-${grade}">${grade} 级</span>
+          <span class="badge source">${esc(lead.source_label || lead.source || "未知来源")}</span>
+          <span class="badge kind">${esc(KIND_LABELS[lead.kind] || lead.kind || "需求信号")}</span>
+          <span class="badge ${esc(verdict)}">${esc(VERDICT_LABELS[verdict] || verdict)}</span>
+          <span class="date-text">${esc(dateLabel(lead.published_at))}</span>
+        </div>
+        <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+      </div>
+      <h3 class="title">${link === "#" ? title : `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${title}</a>`}</h3>
+      ${lead.snippet ? `<p class="snippet clip">${esc(lead.snippet)}</p>` : ""}
+      ${reasons.length ? `<div class="reason-row">${reasons.map((r) => `<span class="reason-chip">${esc(r)}</span>`).join("")}</div>` : ""}
+      ${detected.length ? `<div class="reason-row">${detected.slice(0, 6).map((r) => `<span class="reason-chip">关键词：${esc(r)}</span>`).join("")}</div>` : ""}
+      ${reviewLine}
+      ${contactsHtml}
+      ${notesHtml}
+      ${replyHtml}
+      <div class="card-foot">
+        <div class="meta">
+          ${lead.author ? `<span>作者：@${esc(lead.author)}</span>` : ""}
+          ${lead.kind === "company" && lead.url ? `<span>${esc(lead.url)}</span>` : ""}
+        </div>
+        <label class="status-box">跟进状态
+          <select class="status-select" data-id="${esc(lead.id)}">${statusOptions(lead.status)}</select>
+        </label>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    renderStats();
+    renderCoverage();
+    const leads = filterLeads();
+    const shown = leads.slice(0, state.visibleLimit);
+    els.list.innerHTML = shown.map(leadCard).join("");
+    els.empty.hidden = leads.length !== 0;
+    els.loadMore.hidden = leads.length <= state.visibleLimit;
+    if (leads.length > state.visibleLimit) {
+      els.loadMore.textContent = `加载更多（还有 ${leads.length - state.visibleLimit} 条）`;
+    }
+  }
+
+  function bindEvents() {
+    els.search.addEventListener("input", (e) => {
+      state.filters.q = e.target.value;
+      state.visibleLimit = 30;
+      render();
+    });
+    const selectBindings = [
+      ["grade", els.grade], ["verdict", els.verdict], ["status", els.status],
+      ["source", els.source], ["sort", els.sort]
+    ];
+    selectBindings.forEach(([key, el]) => {
+      el.addEventListener("change", (e) => {
+        state.filters[key] = e.target.value;
+        state.visibleLimit = 30;
+        render();
+      });
+    });
+    els.coverageList.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-channel]");
+      if (!button) return;
+      const next = state.filters.source === button.dataset.channel ? "" : button.dataset.channel;
+      state.filters.source = next;
+      els.source.value = next;
+      state.visibleLimit = 30;
+      render();
+    });
+    els.loadMore.addEventListener("click", () => {
+      state.visibleLimit += 30;
+      render();
+    });
+    els.list.addEventListener("change", (e) => {
+      const select = e.target.closest(".status-select");
+      if (!select) return;
+      updateStatus(select.dataset.id, select.value, select);
+    });
+    els.list.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-copy-id]");
+      if (!button) return;
+      const lead = leadById(button.dataset.copyId);
+      const text = lead ? (lead.reply || lead.draft || "") : "";
+      if (!text) return;
+      copyText(text).then(() => toast("回复已复制")).catch(() => toast("复制失败，请手动选择文本"));
+    });
+    els.export.addEventListener("click", exportFilteredCsv);
+    els.refresh.addEventListener("click", refreshData);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    if (!ok) throw new Error("copy failed");
+  }
+
+  function updateStatus(id, status, select) {
+    const lead = leadById(id);
+    if (!lead) return;
+    const previous = lead.status;
+    lead.status = status;
+    if (!state.served) {
+      toast("静态报告：状态只在本次页面会话生效");
+      return;
+    }
+    fetch("/api/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: id, status: status })
+    }).then((response) => {
+      if (!response.ok) throw new Error("update failed");
+      return response.json();
+    }).then(() => {
+      toast("状态已保存");
+      render();
+    }).catch(() => {
+      lead.status = previous;
+      if (select) select.value = previous;
+      toast("保存失败，请检查本地服务");
+    });
+  }
+
+  async function refreshData() {
+    if (!state.served) return;
+    try {
+      const response = await fetch("/api/leads", { cache: "no-store" });
+      if (!response.ok) throw new Error("refresh failed");
+      const data = await response.json();
+      if (data && Array.isArray(data.leads)) {
+        state.data.leads = data.leads;
+        state.data.stats = data.stats || state.data.stats;
+        buildSelectOptions();
+        render();
+        toast("数据已刷新");
+      }
+    } catch (e) {
+      toast("刷新失败，可能是本地服务已停止");
+    }
+  }
+
+  function csvEscape(value) {
+    let s = String(value == null ? "" : value);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type: type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportFilteredCsv() {
+    const leads = filterLeads();
+    const headers = ["ID", "标题", "链接", "类型", "来源", "作者", "发布时间", "评分", "评级", "跟进状态", "复核结论", "复核理由", "邮箱", "电话", "微信", "Telegram", "WhatsApp", "评分依据", "摘要", "建议回复", "搜索词", "备注"];
+    const rows = leads.map((lead) => {
+      const contacts = lead.contacts || {};
+      const review = lead.review || {};
+      return [
+        lead.id, lead.title, lead.url, KIND_LABELS[lead.kind] || lead.kind,
+        lead.source_label || lead.source, lead.author, dateLabel(lead.published_at),
+        lead.score, lead.grade, STATUS_LABELS[lead.status] || lead.status,
+        VERDICT_LABELS[review.verdict] || review.verdict, review.reason,
+        (contacts.emails || []).join("; "), (contacts.phones || []).join("; "),
+        (contacts.wechat || []).join("; "), (contacts.telegram || []).join("; "),
+        (contacts.whatsapp || []).join("; "), (lead.score_reasons || []).join("; "),
+        lead.snippet, lead.reply || lead.draft || "", (lead.queries || []).join(" | "), lead.notes
+      ];
+    });
+    const content = "\ufeff" + [headers, ...rows].map((row) => row.map(csvEscape).join(",")).join("\r\n");
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadBlob(content, `demand-radar-${stamp}.csv`, "text/csv;charset=utf-8");
+    toast(`已导出 ${leads.length} 条线索`);
+  }
+
+  function initialise() {
+    if (state.served) {
+      els.refresh.hidden = false;
+      els.staticNotice.hidden = true;
+    } else {
+      els.staticNotice.hidden = false;
+    }
+    buildSelectOptions();
+    render();
+    bindEvents();
+  }
+
+  initialise();
+})();
+</script>
+</body>
+</html>

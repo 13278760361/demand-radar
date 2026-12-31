@@ -1,0 +1,138 @@
+/** HTTP adapter for the workbench's reads and same-origin follow-up writes. */
+import { LeadStoreError } from './leads-store.js';
+
+const MAX_BODY_BYTES = 32 * 1024;
+
+class HttpError extends Error {
+  constructor(code, message, status) {
+    super(message);
+    this.name = 'HttpError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function setCommonHeaders(res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+}
+
+function sendJson(res, status, payload, { head = false } = {}) {
+  const body = Buffer.from(JSON.stringify(payload), 'utf8');
+  setCommonHeaders(res);
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Length', String(body.length));
+  if (head) {
+    res.end();
+    return;
+  }
+  res.end(body);
+}
+
+function sendError(res, error, { head = false } = {}) {
+  if (error instanceof LeadStoreError || error instanceof HttpError) {
+    sendJson(
+      res,
+      error.status,
+      { ok: false, error: { code: error.code, message: error.message } },
+      { head },
+    );
+    return;
+  }
+  sendJson(
+    res,
+    500,
+    { ok: false, error: { code: 'INTERNAL_ERROR', message: '服务器内部错误，请稍后重试。' } },
+    { head },
+  );
+}
+
+function isSameOriginRequest(req) {
+  const host = req.headers.host;
+  if (typeof host !== 'string' || !host) return false;
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin) {
+    const protocol = req.socket && req.socket.encrypted ? 'https' : 'http';
+    return origin === `${protocol}://${host}`;
+  }
+  // Same-origin fetch normally includes Origin for POST. When a client omits
+  // it, accept only a browser assertion that the request is same-origin.
+  return req.headers['sec-fetch-site'] === 'same-origin';
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    let tooLarge = false;
+    const chunks = [];
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES || tooLarge) {
+        tooLarge = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (tooLarge) {
+        reject(new HttpError('REQUEST_TOO_LARGE', '请求体过大。', 413));
+        return;
+      }
+      const text = Buffer.concat(chunks).toString('utf8');
+      try {
+        resolve(JSON.parse(text));
+      } catch {
+        reject(new HttpError('INVALID_JSON', '请求体不是有效的 JSON。', 400));
+      }
+    });
+    req.on('error', () => {
+      reject(new HttpError('REQUEST_READ_FAILED', '读取请求体失败。', 400));
+    });
+  });
+}
+
+/**
+ * Build the Node HTTP handler registered on the DSH web server.
+ *
+ * @param {{ store: ReturnType<import('./leads-store.js').createLeadStore> }} options Store.
+ */
+export function createRequestHandler({ store }) {
+  if (!store || typeof store.readSnapshot !== 'function' || typeof store.updateLead !== 'function') {
+    throw new TypeError('createRequestHandler requires a lead store');
+  }
+
+  return async function demandRadarWorkbenchHandler(req, res) {
+    const method = req.method || 'GET';
+    const isRead = method === 'GET' || method === 'HEAD';
+
+    try {
+      if (isRead) {
+        const snapshot = await store.readSnapshot();
+        sendJson(res, 200, { ok: true, ...snapshot }, { head: method === 'HEAD' });
+        return;
+      }
+
+      if (method === 'POST') {
+        if (!isSameOriginRequest(req)) {
+          throw new HttpError('ORIGIN_NOT_ALLOWED', '仅允许从本机工作台同源保存。', 403);
+        }
+        const contentType = String(req.headers['content-type'] || '').toLowerCase();
+        if (!contentType.startsWith('application/json')) {
+          throw new HttpError('CONTENT_TYPE_REQUIRED', '请求必须使用 application/json。', 415);
+        }
+        const payload = await readJsonBody(req);
+        const snapshot = await store.updateLead(payload);
+        sendJson(res, 200, { ok: true, ...snapshot });
+        return;
+      }
+
+      res.setHeader('Allow', 'GET, HEAD, POST');
+      throw new HttpError('METHOD_NOT_ALLOWED', '不支持的请求方法。', 405);
+    } catch (error) {
+      sendError(res, error, { head: method === 'HEAD' });
+    }
+  };
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "title": "求推荐适合 Shopify 独立站的 AI 客服，能夜间自动回复吗？",
+    "url": "https://example.com/demo/zhihu/ai-support",
+    "snippet": "我们做独立站，客服回复慢，夜里没人回消息。求推荐 AI 客服或客服机器人，预算每月 500 内，最好支持多语言。",
+    "author": "示例用户小陈",
+    "published_at": "2026-12-18T03:00:00Z",
+    "source": "zhihu",
+    "query": "求推荐 AI 客服 site:zhihu.com",
+    "query_id": "",
+    "kind": "demand",
+    "email": "sales@demo-brand.invalid",
+    "notes": "合成示例：域名与联系方式均为占位，不代表真实个人或公司。"
+  },
+  {
+    "title": "Looking for an AI customer support tool for our Shopify store (Gorgias alternative)",
+    "url": "https://example.com/demo/reddit/ai-support",
+    "snippet": "We run a small DTC store and Gorgias is getting expensive. Looking for an AI customer support tool that can handle after-hours chats. Budget around $100/mo. Any recommendations?",
+    "author": "example_founder",
+    "published_at": "2026-12-17T10:00:00Z",
+    "source": "reddit",
+    "query": "Gorgias alternative site:reddit.com",
+    "query_id": "",
+    "kind": "demand",
+    "notes": "Synthetic example for testing import and scoring only."
+  },
+  {
+    "title": "深圳市某独立站电商有限公司（合成示例）",
+    "url": "https://example.com/demo/company/ecommerce",
+    "snippet": "主营 Shopify 独立站与 DTC 品牌出海，正在招聘客服，计划扩张东南亚市场。",
+    "author": "",
+    "published_at": "2026-12-16T08:00:00Z",
+    "source": "cn_directories",
+    "query": "深圳 跨境电商 公司 名单",
+    "query_id": "",
+    "kind": "company",
+    "notes": "合成示例：公司名、业务和日期均为演示虚构。"
+  }
+]

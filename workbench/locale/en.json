@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Demand Radar workbench",
+    "description": "A persistent Demand Radar workbench opened from the left sidebar. It reads and writes the local demand-radar lead store: ~/.demandradar/leads.json by default, or the file selected by DEMANDRADAR_HOME or DEMANDRADAR_LEADS_PATH. It shows original posts, summaries, scoring reasons, semantic review, reply drafts, public contact details, and history notes, with search and statistics/filters for follow-up status, grade, review verdict, channel, and score. Status changes and timestamped follow-up notes are atomically written back and the open page refreshes automatically. It talks only to a local DSH route; it does not contact external services, invoke models, or send messages."
+  }
+}

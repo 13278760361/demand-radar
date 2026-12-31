@@ -1,0 +1,16 @@
+[
+  {
+    "title": "<搜索工具返回的原始标题，或目标公司名>",
+    "url": "<原帖/官网的 http(s) 链接，不填搜索页或跳转统计链接>",
+    "snippet": "<搜索工具真实返回的摘要或原文节选；没有就留空，不要补写>",
+    "author": "<公开作者昵称；未知留空>",
+    "published_at": "<原始发布时间/日期；未知留空>",
+    "source": "<zhihu | xiaohongshu | douyin | weibo | tieba | v2ex | xianyu | zbj | procurement | wechat_articles | reddit | x | linkedin | quora | upwork | indiehackers | hackernews | producthunt | facebook | youtube | web | cn_directories | global_directories | crunchbase | yelp>",
+    "query": "<执行该搜索时使用的 plan.queries[n].query，原样复制>",
+    "query_id": "<对应的 plan.queries[n].id，原样复制>",
+    "kind": "demand",
+    "email": "<仅填你在公开页面明确看到的商务邮箱，可省略>",
+    "phone": "<仅填公开商务电话，可省略>",
+    "notes": "<可选：采集时间、来源上下文或待核实事项>"
+  }
+]

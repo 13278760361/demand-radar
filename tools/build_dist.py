@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Build the installable Demand Radar skill and DSH workbench archives."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "demand-radar"
+WORKBENCH = ROOT / "workbench"
+DIST = ROOT / "dist"
+SKIP_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".tmp"}
+FIXED_TIME = (2026, 12, 19, 0, 0, 0)
+
+
+def skill_version() -> str:
+    sys.path.insert(0, str(SOURCE / "scripts"))
+    from demandradar.constants import VERSION
+
+    return VERSION
+
+
+def is_included(path: Path, source: Path = SOURCE) -> bool:
+    rel = path.relative_to(source)
+    if any(part in SKIP_DIRS or part.startswith(".") for part in rel.parts):
+        return False
+    if path.suffix.lower() in {".pyc", ".pyo"} or path.name == ".DS_Store":
+        return False
+    return path.is_file()
+
+
+def workbench_version() -> str:
+    return json.loads((WORKBENCH / "package.json").read_text(encoding="utf-8"))["version"]
+
+
+def write_archive(target: Path, source: Path, prefix: str) -> tuple[int, str]:
+    files = sorted(
+        (p for p in source.rglob("*") if is_included(p, source)),
+        key=lambda p: p.relative_to(source).as_posix(),
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in files:
+            rel = path.relative_to(source).as_posix()
+            info = zipfile.ZipInfo(f"{prefix}/{rel}", date_time=FIXED_TIME)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            info.create_system = 3
+            archive.writestr(info, path.read_bytes())
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    print(f"built {target.relative_to(ROOT)}")
+    print(f"files={len(files)} bytes={target.stat().st_size}")
+    print(f"sha256={digest}")
+    return len(files), digest
+
+
+def build() -> list[Path]:
+    version = skill_version()
+    wb_version = workbench_version()
+    if not (SOURCE / "SKILL.md").is_file():
+        raise SystemExit("缺少 demand-radar/SKILL.md，拒绝打包")
+    if not (WORKBENCH / "client.js").is_file() or not (WORKBENCH / "package.json").is_file():
+        raise SystemExit("workbench 源码不完整，拒绝打包")
+    DIST.mkdir(parents=True, exist_ok=True)
+    targets = [
+        DIST / f"demand-radar-skill-v{version}.zip",
+        DIST / f"demand-radar-workbench-v{wb_version}.zip",
+    ]
+    _, skill_digest = write_archive(targets[0], SOURCE, "demand-radar")
+    _, workbench_digest = write_archive(targets[1], WORKBENCH, "workbench")
+    checksum = DIST / "SHA256SUMS.txt"
+    checksum.write_text(
+        f"{skill_digest}  {targets[0].name}\n{workbench_digest}  {targets[1].name}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return targets
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    build()

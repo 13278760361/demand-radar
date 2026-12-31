@@ -1,0 +1,45 @@
+# Real customer data, generated reports and local workspaces
+.demandradar/
+.demandradar-*/
+.demandradar*/
+/*获客看板.html
+/*.local.json
+*.sqlite
+*.sqlite3
+
+# Local installs / DSH-generated plugin copies
+.dsh/
+.codebuddy/
+.dsh-created-plugins/
+
+# Build outputs and scratch files
+dist/
+.tmp/
+*.zip
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local secrets and configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+cookies.txt
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

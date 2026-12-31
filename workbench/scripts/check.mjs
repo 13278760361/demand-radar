@@ -43,7 +43,7 @@ const expectedName = 'dsh-plugin-demand-radar-workbench';
 check(pkg.name === expectedName, 'package.json name must be the exact reserved package name');
 check(pkg.version === '1.0.0', 'package.json version must be 1.0.0');
 check(pkg.engines && pkg.engines.dsh === '^0.4.0-rc.2', 'package.json must declare the tested DSH engine range');
-check(pkg.private === true, 'package.json must be private');
+check(pkg.private === false, 'package.json must be publishable (private=false)');
 check(pkg.type === 'module', 'package.json must declare type=module');
 check(pkg.dsh && pkg.dsh.bundle && pkg.dsh.bundle.patch === './cordis.patch.yml', 'dsh.bundle.patch must be ./cordis.patch.yml');
 check(pkg.dsh && pkg.dsh.client && pkg.dsh.client.platform === 'web', 'dsh.client.platform must be web');

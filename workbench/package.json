@@ -1,12 +1,35 @@
 {
   "name": "dsh-plugin-demand-radar-workbench",
   "version": "1.0.0",
-  "private": true,
-  "description": "Demand Radar workbench in the DSH left sidebar, backed directly by the real local leads.json store.",
+  "private": false,
+  "description": "Demand Radar workbench in the DSH left sidebar, backed directly by the local leads.json store.",
   "type": "module",
   "license": "MIT",
+  "author": "Demand Radar contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/13278760361/demand-radar.git",
+    "directory": "workbench"
+  },
+  "homepage": "https://github.com/13278760361/demand-radar#readme",
+  "bugs": {
+    "url": "https://github.com/13278760361/demand-radar/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "demand-radar",
+    "lead-generation",
+    "crm",
+    "local-first"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "engines": {
-    "dsh": "^0.4.0-rc.2"
+    "dsh": "^0.4.0-rc.2",
+    "node": ">=20"
   },
   "exports": {
     ".": "./index.js",

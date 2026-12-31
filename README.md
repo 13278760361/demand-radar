@@ -48,23 +48,23 @@ WorkBuddy / DeepSeek Harness 对话
 
 ## 从 GitHub 安装
 
-### 1. 直接安装 DSH 工作台插件（无需 clone / 解压）
+### 1. 直接安装 DSH 工作台插件（填 npm 包名）
 
-DSH 0.4 的“添加插件”输入框支持包名、**Git 地址**、**tarball 地址**和本地目录。打开 **插件（Plugins）→ 添加插件 / Add plugin**，粘贴下面任一地址后点击安装：
-
-```text
-https://github.com/13278760361/demand-radar.git
-```
-
-或 Release 中打包好的插件 tarball（适合无法直接访问 GitHub Git 的网络）：
+打开 DeepSeek Harness 的 **插件（Plugins）→ 添加插件 / Add plugin**，在要求填写 npm 包名的输入框中输入：
 
 ```text
-https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.0.0.tgz
+dsh-plugin-demand-radar-workbench
 ```
 
-仓库根目录的 `package.json` 是标准 DSH bundle 清单，实际源码在 `workbench/`。安装/启用后，新开或刷新 DSH，左侧栏点击 **需求雷达**。不需要手动 `git clone`，不需要解压，也不需要执行 `npm install` 或构建；插件无第三方运行时依赖、无安装脚本。
+点击安装即可，和 `dsh-plugin-whale-pet` 等社区插件是同一种安装方式。无需 `git clone`、解压、`npm install` 或构建；插件无第三方运行时依赖、无安装脚本。命令行等价命令：
 
-离线备用（仅在不能直接联网安装时）：从 **Releases** 下载 `demand-radar-workbench-v1.0.0.zip` 解压，在“添加插件”中选择解压出的 `workbench` 文件夹；或克隆仓库后选择其中的 `workbench` 目录。需要 DSH `^0.4.0-rc.2`，更早版本未验证。
+```bash
+dsh plugin --profile <你的profile> add dsh-plugin-demand-radar-workbench
+```
+
+安装/启用后，新开或刷新 DSH，在左侧栏点击 **需求雷达**。需要 DSH `^0.4.0-rc.2`，更早版本未验证。
+
+如果所在网络暂时访问不了 npm 官方源，可在“添加插件”中选择 Release 提供的直装 tarball 地址 `https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.0.0.tgz`，或下载 `demand-radar-workbench-v1.0.0.zip` 解压后选择 `workbench` 文件夹。源码与 npm 包为同一版本。
 
 ### 2. 安装获客技能
 

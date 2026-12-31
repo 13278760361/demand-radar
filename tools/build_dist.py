@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -37,6 +39,23 @@ def workbench_version() -> str:
     return json.loads((WORKBENCH / "package.json").read_text(encoding="utf-8"))["version"]
 
 
+def pack_workbench_tarball(version: str) -> Path:
+    """Build the directly installable DSH tarball from the workbench package."""
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    if not npm:
+        raise SystemExit("npm 未找到；无法生成 DSH tarball")
+    subprocess.run(
+        [npm, "pack", "--pack-destination", str(DIST), "--json"],
+        cwd=WORKBENCH,
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    target = DIST / f"dsh-plugin-demand-radar-workbench-{version}.tgz"
+    if not target.is_file():
+        raise SystemExit(f"npm pack 未生成 {target.name}")
+    return target
+
+
 def write_archive(target: Path, source: Path, prefix: str) -> tuple[int, str]:
     files = sorted(
         (p for p in source.rglob("*") if is_included(p, source)),
@@ -61,6 +80,9 @@ def write_archive(target: Path, source: Path, prefix: str) -> tuple[int, str]:
 def build() -> list[Path]:
     version = skill_version()
     wb_version = workbench_version()
+    root_manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    if root_manifest.get("version") != wb_version:
+        raise SystemExit("根目录 package.json 与 workbench/package.json 版本不一致")
     if not (SOURCE / "SKILL.md").is_file():
         raise SystemExit("缺少 demand-radar/SKILL.md，拒绝打包")
     if not (WORKBENCH / "client.js").is_file() or not (WORKBENCH / "package.json").is_file():
@@ -72,9 +94,16 @@ def build() -> list[Path]:
     ]
     _, skill_digest = write_archive(targets[0], SOURCE, "demand-radar")
     _, workbench_digest = write_archive(targets[1], WORKBENCH, "workbench")
+    tarball = pack_workbench_tarball(wb_version)
+    tarball_digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
+    print(f"built {tarball.relative_to(ROOT)}")
+    print(f"bytes={tarball.stat().st_size}")
+    print(f"sha256={tarball_digest}")
     checksum = DIST / "SHA256SUMS.txt"
     checksum.write_text(
-        f"{skill_digest}  {targets[0].name}\n{workbench_digest}  {targets[1].name}\n",
+        f"{skill_digest}  {targets[0].name}\n"
+        f"{workbench_digest}  {targets[1].name}\n"
+        f"{tarball_digest}  {tarball.name}\n",
         encoding="utf-8",
         newline="\n",
     )

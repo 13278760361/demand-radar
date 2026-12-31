@@ -16,6 +16,7 @@
 dist/
 .tmp/
 *.zip
+*.tgz
 node_modules/
 __pycache__/
 *.py[cod]

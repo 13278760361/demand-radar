@@ -22,12 +22,27 @@
 
 > 适用于支持本地插件目录的 DeepSeek Harness Desktop。插件需要 Node.js 运行环境，但无需 `npm install`，也没有需要批准的安装脚本。
 
-1. 在 GitHub 下载本项目（`git clone` 或 **Code → Download ZIP** 后解压）。
-2. 打开 DeepSeek Harness 的 **插件（Plugins）** 页面。
-3. 选择 **添加插件 / Add plugin**，选中仓库里的 **`workbench`** 文件夹，等待 DSH 验证并启用。
-4. 打开或重启一个会话，在左侧栏点击 **需求雷达**。
+**直接安装（推荐，无需 `git clone`、无需解压）：**
 
-如果 DSH 已打开旧会话，安装后新开一个会话或重启桌面端即可加载新页面。卸载/禁用插件会移除侧栏入口、主页面和本地 HTTP 路由。
+1. 打开 DeepSeek Harness 的 **插件（Plugins）** 页面，点击 **添加插件 / Add plugin**。
+2. 在包名/Git 地址输入框粘贴：
+
+   ```text
+   https://github.com/13278760361/demand-radar.git
+   ```
+
+3. 点击安装并等待 DSH 验证、下载和启用。仓库根目录的 `package.json` 就是可直接装载的 DSH bundle。
+4. 在左侧栏点击 **需求雷达**。
+
+也可以粘贴 Release 提供的 tarball 地址（适合无法直接访问 GitHub Git 的网络）：
+
+```text
+https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.0.0.tgz
+```
+
+离线备用：从 Release 下载 `demand-radar-workbench-v1.0.0.zip`，解压后在 **添加插件** 中选择解压出的 `workbench` 文件夹；或者克隆仓库后选择 `workbench` 文件夹。这些都是同一个插件，不需要在仓库里执行 `npm install` 或构建。
+
+DSH 0.4 的“添加插件”支持包名、Git 地址、tarball 和本地目录。若 DSH 已打开旧会话，安装后新开一个会话或重启桌面端即可加载新页面。卸载/禁用插件会移除侧栏入口、主页面和本地 HTTP 路由。
 
 ## 连接你的线索库
 

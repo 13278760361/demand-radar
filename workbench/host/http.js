@@ -113,14 +113,23 @@ export function createAcquisitionHandler({ runner }) {
 function isSameOriginRequest(req) {
   const host = req.headers.host;
   if (typeof host !== 'string' || !host) return false;
+  // Match DSH's own browser trust fence: an absent Origin is not an error
+  // (the Host fence and required login still apply), and a TLS-terminating
+  // proxy may leave the transport as HTTP while the browser sends HTTPS.
+  if (req.headers['sec-fetch-site'] === 'cross-site') return false;
   const origin = req.headers.origin;
-  if (typeof origin === 'string' && origin) {
-    const protocol = req.socket && req.socket.encrypted ? 'https' : 'http';
-    return origin === `${protocol}://${host}`;
+  if (origin === undefined) return true;
+  if (typeof origin !== 'string' || origin === 'null') return false;
+  let originUrl;
+  let hostUrl;
+  try {
+    originUrl = new URL(origin);
+    if (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:') return false;
+    hostUrl = new URL(`${originUrl.protocol}//${host}`);
+  } catch {
+    return false;
   }
-  // Same-origin fetch normally includes Origin for POST. When a client omits
-  // it, accept only a browser assertion that the request is same-origin.
-  return req.headers['sec-fetch-site'] === 'same-origin';
+  return originUrl.host === hostUrl.host;
 }
 
 function readJsonBody(req) {

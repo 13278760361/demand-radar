@@ -43,7 +43,7 @@ const repositoryRoot = path.resolve(root, '..');
 const rootPkg = JSON.parse(await fs.readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
 
 check(pkg.name === expectedName, 'package.json name must be the exact reserved package name');
-check(pkg.version === '1.2.0', 'package.json version must be 1.2.0');
+check(pkg.version === '1.2.1', 'package.json version must be 1.2.1');
 check(pkg.engines && pkg.engines.dsh === '^0.4.0-rc.2', 'package.json must declare the tested DSH engine range');
 check(pkg.private === true, 'workbench/package.json must stay private; publish the repository root package');
 check(pkg.type === 'module', 'package.json must declare type=module');

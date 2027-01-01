@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-demand-radar-workbench",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Development package for the Demand Radar workbench. Publish the repository root package, which also bundles the demand-radar skill.",
   "type": "module",

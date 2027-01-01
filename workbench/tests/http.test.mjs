@@ -124,7 +124,15 @@ test('a same-origin assertion is accepted when Origin is absent', async (t) => {
   assert.equal(after.leads[0].status, 'reviewing');
 });
 
-test('cross-origin and ambiguous writes are rejected before touching the store', async (t) => {
+test('a host-matching HTTPS Origin is accepted behind a TLS-terminating proxy', async (t) => {
+  const { base } = await setup(t);
+  const host = new URL(base).host;
+  const response = await post(base, { id: 'ld_a', status: 'reviewing' }, { Origin: `https://${host}` });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).leads[0].status, 'reviewing');
+});
+
+test('cross-origin, opaque, and cross-site writes are rejected before touching the store', async (t) => {
   const { base, filePath } = await setup(t);
   const original = await fs.readFile(filePath);
   const crossOrigin = await post(base, { id: 'ld_a', status: 'won' }, { Origin: 'https://evil.example' });
@@ -133,7 +141,7 @@ test('cross-origin and ambiguous writes are rejected before touching the store',
 
   const noOrigin = await fetch(`${base}${PATH}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'cross-site' },
     body: JSON.stringify({ id: 'ld_a', status: 'won' }),
   });
   assert.equal(noOrigin.status, 403);

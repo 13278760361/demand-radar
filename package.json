@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-demand-radar-workbench",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": false,
   "description": "Demand Radar workbench with one-click lead acquisition and bundled demand-radar skill for DeepSeek Harness.",
   "type": "module",

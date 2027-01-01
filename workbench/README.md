@@ -3,7 +3,7 @@
 一个常驻在 DeepSeek Harness 左侧栏的本地获客工作台：直接读取并按需写回 demand-radar 的 `leads.json`，让 DeepSeek Harness / WorkBuddy 的获客结果、复核结论和你的跟进记录都在同一张工作台里。
 
 - 包名：`dsh-plugin-demand-radar-workbench`
-- 插件版本：`1.2.0`
+- 插件版本：`1.2.1`
 - 已在 **DeepSeek Harness `0.4.0-rc.2`** 上验证；`package.json` 声明 `engines.dsh: ^0.4.0-rc.2`
 - 无第三方运行时依赖、无构建时联网、无遥测
 
@@ -45,7 +45,7 @@ dsh plugin --profile <你的profile> add dsh-plugin-demand-radar-workbench
 如果所在网络暂时访问不了 npm 官方源，也可在“添加插件”中粘贴 Release 提供的 tarball 地址：
 
 ```text
-https://github.com/13278760361/demand-radar/releases/download/v1.2.0/dsh-plugin-demand-radar-workbench-1.2.0.tgz
+https://github.com/13278760361/demand-radar/releases/download/v1.2.1/dsh-plugin-demand-radar-workbench-1.2.1.tgz
 ```
 
 DSH 0.4 的“添加插件”支持 npm 包名、Git 地址、tarball 和本地目录；普通用户直接填上面的 npm 包名即可。若 DSH 已打开旧会话，安装后新开一个会话或重启桌面端即可加载新页面。卸载/禁用插件会移除侧栏入口、主页面、本地 HTTP 路由和随包注册的技能。

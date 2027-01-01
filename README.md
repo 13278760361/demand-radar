@@ -46,9 +46,9 @@ WorkBuddy / DeepSeek Harness 对话
 - Python 3.10+（获客技能运行；只用标准库）
 - Node.js 20+（开发和运行工作台测试需要；直接使用已构建的插件无需 `npm install`）
 
-## 从 GitHub 安装
+## 安装
 
-### 1. 直接安装 DSH 工作台插件（填 npm 包名）
+### 1. 一次安装 DSH 工作台和 `/demand-radar` 技能
 
 打开 DeepSeek Harness 的 **插件（Plugins）→ 添加插件 / Add plugin**，在要求填写 npm 包名的输入框中输入：
 
@@ -62,13 +62,13 @@ dsh-plugin-demand-radar-workbench
 dsh plugin --profile <你的profile> add dsh-plugin-demand-radar-workbench
 ```
 
-安装/启用后，新开或刷新 DSH，在左侧栏点击 **需求雷达**。需要 DSH `^0.4.0-rc.2`，更早版本未验证。
+**从 `1.1.0` 起，这一个 npm 包同时提供两样东西**：左侧栏的 **需求雷达** 工作台，以及随包分发并在 DSH 启动时自动注册的 `demand-radar` 技能。安装后在左侧栏点击 **需求雷达**；新开或刷新会话，输入 `/` 应能看到 `demand-radar`。不需要再手动把技能复制到 `~/.dsh/skills`。需要 DSH `^0.4.0-rc.2`，更早版本未验证。
 
-如果所在网络暂时访问不了 npm 官方源，可在“添加插件”中选择 Release 提供的直装 tarball 地址 `https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.0.0.tgz`，或下载 `demand-radar-workbench-v1.0.0.zip` 解压后选择 `workbench` 文件夹。源码与 npm 包为同一版本。
+如果所在网络暂时访问不了 npm 官方源，可在“添加插件”中粘贴 Release 提供的直装 tarball 地址 `https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.1.0.tgz`；它和 npm 包内容一致。`1.0.0` 只包含工作台、不会注册技能，请升级到 `1.1.0` 或更新版本。
 
-### 2. 安装获客技能
+### 2. 单独安装获客技能（仅 WorkBuddy 或只用技能时）
 
-**DeepSeek Harness**：解压技能包到用户级技能目录（所有项目可用），或复制仓库里的 `demand-radar/`：
+**DeepSeek Harness**：安装上面的 `1.1.0` 或更新版插件后，`demand-radar` 已随包自动注册，直接输入 `/demand-radar` 即可，**不需要**再复制技能目录。只有不安装工作台、单独使用技能时，才需要解压技能包到用户级技能目录，或复制仓库里的 `demand-radar/`：
 
 ```powershell
 # Windows PowerShell
@@ -83,7 +83,7 @@ mkdir -p ~/.dsh/skills
 cp -R ./demand-radar ~/.dsh/skills/demand-radar
 ```
 
-打开 DSH，输入 `/` 应能看到 `demand-radar`，或在对话里直接说“用需求雷达帮我获客”。
+重新打开 DSH 后，输入 `/` 应能看到 `demand-radar`，或在对话里直接说“用需求雷达帮我获客”。
 
 **WorkBuddy**：打开 **技能 → 添加技能 → 上传技能 → 上传本地技能包**，选择 `demand-radar-skill-v1.1.0.zip`（也可以直接用 GitHub Release 下载的同一文件）。
 
@@ -158,7 +158,7 @@ python .\demand-radar\scripts\demandradar.py demo --force
 |---|---|
 | [`demand-radar/`](demand-radar/) | 获客技能源码：`SKILL.md`、Python 脚本、3 份参考手册、示例模板、106 项测试 |
 | [`workbench/`](workbench/) | DeepSeek Harness 左侧栏工作台插件：Host HTTP/存储、React 客户端、CSS、测试 |
-| [`tools/build_dist.py`](tools/build_dist.py) | 重建技能/插件发布 zip 与校验值 |
+| [`tools/build_dist.py`](tools/build_dist.py) | 重建独立技能 zip、含技能的 DSH 插件 tarball 与校验值 |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | GitHub Actions：Python 测试 + 插件构建/测试/清单检查 |
 | [`xiaohongshu/`](xiaohongshu/) | 小红书发布文案与 6 张 3:4 设计图（可编辑 HTML/CSS） |
 | [`xianyu/`](xianyu/) | 闲鱼上架文案与 6 张 1:1 商品图（可编辑 HTML/CSS） |
@@ -175,9 +175,13 @@ Set-Location .\workbench
 npm run build
 npm test
 npm run check
+
+# 回到仓库根目录，检查实际 npm 负载
+Set-Location ..
+npm run check:pack
 ```
 
-工作台的 25 项测试覆盖环境路径解析、快照读取、原子写回、时间戳备注、字段保留、并发写入、同源/方法/请求体验证、页面/侧栏/语言生命周期；不会读写真实线索库。
+工作台的 29 项测试覆盖环境路径解析、随包技能读取与注册、快照读取、原子写回、时间戳备注、字段保留、并发写入、同源/方法/请求体验证、页面/侧栏/语言生命周期；不会读写真实线索库。
 
 重新生成发布包：
 

@@ -1,0 +1,7 @@
+# The root package uses an explicit "files" allowlist. Keep local test and
+# development artifacts out of the skill directory that the allowlist includes.
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.DS_Store
+workbench/node_modules/

@@ -22,7 +22,7 @@ jobs:
         run: python -m unittest discover -s demand-radar/tests -v
 
   workbench-plugin:
-    name: DSH workbench build and tests
+    name: DSH workbench and npm payload
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,3 +40,6 @@ jobs:
         run: npm test
       - name: Check manifest and runtime boundaries
         run: npm run check
+      - name: Check npm payload includes the bundled skill
+        working-directory: .
+        run: npm run check:pack

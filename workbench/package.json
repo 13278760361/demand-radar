@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-demand-radar-workbench",
-  "version": "1.0.0",
-  "private": false,
-  "description": "Demand Radar workbench in the DSH left sidebar, backed directly by the local leads.json store.",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Development package for the Demand Radar workbench. Publish the repository root package, which also bundles the demand-radar skill.",
   "type": "module",
   "license": "MIT",
   "author": "Demand Radar contributors",
@@ -23,10 +23,6 @@
     "crm",
     "local-first"
   ],
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/",
-    "access": "public"
-  },
   "engines": {
     "dsh": "^0.4.0-rc.2",
     "node": ">=20"
@@ -52,7 +48,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/config.test.mjs tests/leads-store.test.mjs tests/http.test.mjs tests/lifecycle.test.mjs",
+    "test": "node --test tests/config.test.mjs tests/leads-store.test.mjs tests/http.test.mjs tests/lifecycle.test.mjs tests/skill.test.mjs",
     "check": "node scripts/check.mjs"
   },
   "dsh": {

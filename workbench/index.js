@@ -1,17 +1,19 @@
 /**
  * Host half of the Demand Radar workbench.
  *
- * It exposes one authenticated, same-origin HTTP route and owns nothing else.
- * The route reads and writes exactly the designated local leads.json file.
+ * It exposes one authenticated, same-origin HTTP route and registers the
+ * bundled Demand Radar skill for this plugin lifetime. The route reads and
+ * writes exactly the designated local leads.json file.
  */
 import { createRequestHandler } from './host/http.js';
 import { createLeadStore } from './host/leads-store.js';
+import { loadBundledSkill, workbenchDirectory } from './host/skill.js';
 import os from 'node:os';
 import path from 'node:path';
 
 export const ROUTE_PATH = '/api/dsh-demand-radar-workbench/leads';
 
-export const inject = ['webServer'];
+export const inject = ['webServer', 'skills'];
 
 /**
  * Resolve the local demand-radar lead store used by this workbench.
@@ -40,6 +42,7 @@ export function resolveLeadsPath({ env = process.env, homedir = os.homedir() } =
 export function apply(ctx) {
   const store = createLeadStore(resolveLeadsPath());
   const handler = createRequestHandler({ store });
+  const skill = loadBundledSkill(workbenchDirectory(import.meta.url));
   ctx.effect(
     () => ctx.webServer.register({
       kind: 'exact',
@@ -48,5 +51,9 @@ export function apply(ctx) {
       handler,
     }),
     'demand radar workbench: lead route',
+  );
+  ctx.effect(
+    () => ctx.skills.register(skill.registration),
+    'demand radar workbench: bundled skill',
   );
 }

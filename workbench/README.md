@@ -3,7 +3,7 @@
 一个常驻在 DeepSeek Harness 左侧栏的本地获客工作台：直接读取并按需写回 demand-radar 的 `leads.json`，让 DeepSeek Harness / WorkBuddy 的获客结果、复核结论和你的跟进记录都在同一张工作台里。
 
 - 包名：`dsh-plugin-demand-radar-workbench`
-- 插件版本：`1.0.0`
+- 插件版本：`1.1.0`
 - 已在 **DeepSeek Harness `0.4.0-rc.2`** 上验证；`package.json` 声明 `engines.dsh: ^0.4.0-rc.2`
 - 无第三方运行时依赖、无构建时联网、无遥测
 
@@ -17,12 +17,13 @@
 - 线索详情：原文标题与链接、摘要、评分依据与分项、语义复核、个性化回复/模板草稿、公开联系方式、历史备注。
 - 跟进操作：修改跟进状态，追加一条带本机时间戳的记录；原子写回同一个 `leads.json`，页面自动刷新。
 - 每 2 秒轮询一次（仅页面可见时）；不访问外部网络、不调用模型、不发送消息。
+- 随 npm 包携带 `demand-radar` 获客技能；从 `1.1.0` 起在 DSH 启动时自动注册，输入 `/demand-radar` 即可使用。
 
 ## 安装
 
-> 适用于支持本地插件目录的 DeepSeek Harness Desktop。插件需要 Node.js 运行环境，但无需 `npm install`，也没有需要批准的安装脚本。
+> 适用于 DeepSeek Harness Desktop `^0.4.0-rc.2`。插件使用 DSH 自带运行环境，无需 `npm install`，也没有需要批准的安装脚本。
 
-**直接安装（推荐，填 npm 包名，无需 `git clone`、无需解压）：**
+**一次安装工作台和技能（推荐，填 npm 包名，无需 `git clone`、无需解压）：**
 
 1. 打开 DeepSeek Harness 的 **插件（Plugins）** 页面，点击 **添加插件 / Add plugin**。
 2. 在“填入插件 npm 包名”输入框中输入：
@@ -32,7 +33,7 @@
    ```
 
 3. 点击安装并等待 DSH 从 npm 下载、验证和启用。
-4. 在左侧栏点击 **需求雷达**。
+4. 在左侧栏点击 **需求雷达**；新开或刷新会话，输入 `/` 应能看到 `demand-radar`。从 `1.1.0` 起技能随插件一起注册，不需要手动复制到 `~/.dsh/skills`。
 
 命令行等价写法：
 
@@ -43,12 +44,10 @@ dsh plugin --profile <你的profile> add dsh-plugin-demand-radar-workbench
 如果所在网络暂时访问不了 npm 官方源，也可在“添加插件”中粘贴 Release 提供的 tarball 地址：
 
 ```text
-https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.0.0.tgz
+https://github.com/13278760361/demand-radar/releases/download/v1.1.0/dsh-plugin-demand-radar-workbench-1.1.0.tgz
 ```
 
-离线备用：从 Release 下载 `demand-radar-workbench-v1.0.0.zip`，解压后在 **添加插件** 中选择解压出的 `workbench` 文件夹；或者克隆仓库后选择 `workbench` 文件夹。这些都是同一个插件，不需要在仓库里执行 `npm install` 或构建。
-
-DSH 0.4 的“添加插件”支持 npm 包名、Git 地址、tarball 和本地目录；普通用户直接填上面的 npm 包名即可。若 DSH 已打开旧会话，安装后新开一个会话或重启桌面端即可加载新页面。卸载/禁用插件会移除侧栏入口、主页面和本地 HTTP 路由。
+DSH 0.4 的“添加插件”支持 npm 包名、Git 地址、tarball 和本地目录；普通用户直接填上面的 npm 包名即可。若 DSH 已打开旧会话，安装后新开一个会话或重启桌面端即可加载新页面。卸载/禁用插件会移除侧栏入口、主页面、本地 HTTP 路由和随包注册的技能。
 
 ## 连接你的线索库
 
@@ -117,11 +116,11 @@ python demandradar.py init --product-name "..." --product-desc "..." --customer-
 ```bash
 cd workbench
 npm run build     # 将 src/client.css 内联到 src/client.js，生成 client.js
-npm test          # 配置解析、线索库读写/并发、HTTP 同源校验、生命周期
+npm test          # 配置解析、随包技能、线索库读写/并发、HTTP 同源校验、生命周期
 npm run check     # 清单、导出入口、locale、图标、主题令牌、运行时语法
 ```
 
-测试全部用系统临时目录中的合成线索，不读取真实客户数据。构建后的 `client.js` 已提交，安装者不需要执行 `npm run build`。
+测试全部用系统临时目录中的合成线索，不读取真实客户数据。构建后的 `client.js` 已提交，安装者不需要执行 `npm run build`。npm 发布目标是仓库根目录的包，它会同时包含 `workbench/` 和 `demand-radar/`；`workbench/package.json` 只是开发清单，保持 `private: true`，不要再单独发布。
 
 ## 已知边界
 

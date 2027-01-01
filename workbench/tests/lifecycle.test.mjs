@@ -9,15 +9,22 @@ const PANEL_ID = 'dsh-view-demandradar-workbench';
 const ROUTE_PATH = '/api/dsh-demand-radar-workbench/leads';
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('Host entry registers exactly one authenticated same-origin route and removes it on disposal', () => {
-  assert.deepEqual(hostInject, ['webServer']);
+test('Host entry registers one route and the bundled skill, and removes both on disposal', () => {
+  assert.deepEqual(hostInject, ['webServer', 'skills']);
   const effects = [];
   const routes = [];
+  const skills = [];
   const ctx = {
     webServer: {
       register(route) {
         routes.push(route);
         return () => { routes.splice(routes.indexOf(route), 1); };
+      },
+    },
+    skills: {
+      register(skill) {
+        skills.push(skill);
+        return () => { skills.splice(skills.indexOf(skill), 1); };
       },
     },
     effect(factory, label) {
@@ -32,9 +39,19 @@ test('Host entry registers exactly one authenticated same-origin route and remov
   assert.equal(routes[0].path, ROUTE_PATH);
   assert.equal(routes[0].auth, 'required');
   assert.equal(typeof routes[0].handler, 'function');
-  assert.equal(effects.length, 1);
-  effects[0].dispose();
+  assert.equal(skills.length, 1);
+  assert.equal(skills[0].name, 'demand-radar');
+  assert.equal(skills[0].source, 'bundled');
+  assert.equal(skills[0].resourceBase.kind, 'directory');
+  assert.equal(skills[0].resourceBase.path, path.resolve(PACKAGE_ROOT, '..', 'demand-radar'));
+  assert.equal(skills[0].path, path.join(skills[0].resourceBase.path, 'SKILL.md'));
+  assert.ok(skills[0].description.includes('需求雷达'));
+  assert.ok(skills[0].content.startsWith('# 需求雷达'));
+  assert.ok(!skills[0].content.startsWith('---'));
+  assert.equal(effects.length, 2);
+  for (const effect of [...effects].reverse()) effect.dispose();
   assert.equal(routes.length, 0);
+  assert.equal(skills.length, 0);
 });
 
 async function loadClientPlugin(t) {

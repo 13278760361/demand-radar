@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-demand-radar-workbench",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Demand Radar workbench in the DSH left sidebar, backed directly by the local leads.json store.",
+  "version": "1.1.0",
+  "private": false,
+  "description": "Demand Radar workbench and bundled demand-radar skill for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
   "author": "Demand Radar contributors",
@@ -22,6 +22,10 @@
     "crm",
     "local-first"
   ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "engines": {
     "dsh": "^0.4.0-rc.2",
     "node": ">=20"
@@ -35,13 +39,15 @@
   },
   "files": [
     "workbench",
+    "demand-radar",
     "LICENSE",
     "README.md"
   ],
   "scripts": {
     "build": "node workbench/scripts/build.mjs",
-    "test": "node --test workbench/tests/config.test.mjs workbench/tests/leads-store.test.mjs workbench/tests/http.test.mjs workbench/tests/lifecycle.test.mjs",
-    "check": "node workbench/scripts/check.mjs"
+    "test": "node --test workbench/tests/config.test.mjs workbench/tests/leads-store.test.mjs workbench/tests/http.test.mjs workbench/tests/lifecycle.test.mjs workbench/tests/skill.test.mjs",
+    "check": "node workbench/scripts/check.mjs",
+    "check:pack": "node tools/check_package.mjs"
   },
   "dsh": {
     "bundle": {

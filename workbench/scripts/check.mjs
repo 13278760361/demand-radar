@@ -14,7 +14,7 @@ function check(condition, message) {
 
 async function exists(file) {
   try {
-    await fs.access(file, fsConstants.F_OK);
+    await fs.access(path.join(root, file), fsConstants.F_OK);
     return true;
   } catch {
     return false;
@@ -39,11 +39,13 @@ function matchesFilesEntry(relativePath, entry) {
 
 const pkg = JSON.parse(await readText('package.json'));
 const expectedName = 'dsh-plugin-demand-radar-workbench';
+const repositoryRoot = path.resolve(root, '..');
+const rootPkg = JSON.parse(await fs.readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
 
 check(pkg.name === expectedName, 'package.json name must be the exact reserved package name');
-check(pkg.version === '1.0.0', 'package.json version must be 1.0.0');
+check(pkg.version === '1.1.0', 'package.json version must be 1.1.0');
 check(pkg.engines && pkg.engines.dsh === '^0.4.0-rc.2', 'package.json must declare the tested DSH engine range');
-check(pkg.private === false, 'package.json must be publishable (private=false)');
+check(pkg.private === true, 'workbench/package.json must stay private; publish the repository root package');
 check(pkg.type === 'module', 'package.json must declare type=module');
 check(pkg.dsh && pkg.dsh.bundle && pkg.dsh.bundle.patch === './cordis.patch.yml', 'dsh.bundle.patch must be ./cordis.patch.yml');
 check(pkg.dsh && pkg.dsh.client && pkg.dsh.client.platform === 'web', 'dsh.client.platform must be web');
@@ -71,6 +73,7 @@ const runtimeFiles = [
   'index.js',
   'host/leads-store.js',
   'host/http.js',
+  'host/skill.js',
   'client.js',
   'cordis.patch.yml',
   'icon.svg',
@@ -208,7 +211,7 @@ if (zhDict && enDict) {
 
 check(!/demo|演示/i.test(await readText('index.js')) && !/\.demandradar-(demo|campus|zhuangxiu)/.test(await readText('index.js')), 'Host entry must not reference demo or other lead stores');
 
-for (const relative of ['index.js', 'host/leads-store.js', 'host/http.js', 'client.js']) {
+for (const relative of ['index.js', 'host/leads-store.js', 'host/http.js', 'host/skill.js', 'client.js']) {
   if (!(await exists(relative))) continue;
   const result = spawnSync(process.execPath, ['--check', path.join(root, relative)], {
     encoding: 'utf8',
@@ -235,10 +238,73 @@ async function walk(directory, relative = '') {
 }
 await walk(root);
 
+check(rootPkg.name === expectedName, 'repository-root package.json name must be the exact reserved package name');
+check(rootPkg.version === pkg.version, 'repository-root and workbench package versions must match');
+check(rootPkg.private === false, 'repository-root package.json must be publishable (private=false)');
+check(rootPkg.type === 'module', 'repository-root package.json must declare type=module');
+check(
+  rootPkg.publishConfig && rootPkg.publishConfig.registry === 'https://registry.npmjs.org/'
+    && rootPkg.publishConfig.access === 'public',
+  'repository-root package must publish publicly to registry.npmjs.org',
+);
+check(
+  rootPkg.dsh && rootPkg.dsh.bundle && rootPkg.dsh.bundle.patch === './workbench/cordis.patch.yml',
+  'repository-root dsh.bundle.patch must point to ./workbench/cordis.patch.yml',
+);
+check(
+  rootPkg.exports && rootPkg.exports['.'] === './workbench/index.js'
+    && rootPkg.exports['./client'] === './workbench/client.js',
+  'repository-root exports must expose the workbench Host and Client entries',
+);
+check(
+  Array.isArray(rootPkg.files)
+    && rootPkg.files.some(entry => matchesFilesEntry('workbench/index.js', entry))
+    && rootPkg.files.some(entry => matchesFilesEntry('demand-radar/SKILL.md', entry)),
+  'repository-root files must include both workbench and demand-radar',
+);
+for (const relative of [
+  'package.json',
+  'workbench/index.js',
+  'workbench/host/skill.js',
+  'workbench/client.js',
+  'workbench/cordis.patch.yml',
+  'demand-radar/SKILL.md',
+  'demand-radar/scripts/demandradar.py',
+  'demand-radar/references/query-playbook.md',
+]) {
+  check(await fsAccess(path.join(repositoryRoot, relative)), `published payload is missing ${relative}`);
+  check(
+    relative === 'package.json' || rootPkg.files.some(entry => matchesFilesEntry(relative, entry)),
+    `published root files does not include ${relative}`,
+  );
+}
+for (const [subpath, target] of Object.entries(rootPkg.exports || {})) {
+  if (target.includes('*')) continue;
+  const resolved = path.resolve(repositoryRoot, target);
+  check(
+    resolved === repositoryRoot || resolved.startsWith(repositoryRoot + path.sep),
+    `repository-root export ${subpath} must stay inside the package`,
+  );
+  check(await fsAccess(resolved), `repository-root export ${subpath} points to missing file ${target}`);
+}
+check(
+  JSON.stringify(rootPkg.dsh && rootPkg.dsh.client) === JSON.stringify(pkg.dsh && pkg.dsh.client),
+  'repository-root and workbench Client manifests must match',
+);
+
 if (failures.length > 0) {
   console.error(`Package checks failed (${failures.length}):`);
   for (const failure of failures) console.error(` - ${failure}`);
   process.exit(1);
 }
 
-console.log('Package checks passed: manifest, patch, exports, runtime files, icon, locale keys, theme tokens, client boundary, and syntax.');
+console.log('Package checks passed: root/workbench manifests, bundled skill payload, patch, exports, runtime files, icon, locale keys, theme tokens, client boundary, and syntax.');
+
+async function fsAccess(absolutePath) {
+  try {
+    await fs.access(absolutePath, fsConstants.F_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}

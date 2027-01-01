@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the installable Demand Radar skill and DSH workbench archives."""
+"""Build the installable Demand Radar skill and combined DSH plugin archives."""
 from __future__ import annotations
 
 import argparse
@@ -39,14 +39,14 @@ def workbench_version() -> str:
     return json.loads((WORKBENCH / "package.json").read_text(encoding="utf-8"))["version"]
 
 
-def pack_workbench_tarball(version: str) -> Path:
-    """Build the directly installable DSH tarball from the workbench package."""
+def pack_plugin_tarball(version: str) -> Path:
+    """Build the DSH tarball from the repository root, which bundles the skill."""
     npm = shutil.which("npm.cmd") or shutil.which("npm")
     if not npm:
         raise SystemExit("npm 未找到；无法生成 DSH tarball")
     subprocess.run(
         [npm, "pack", "--pack-destination", str(DIST), "--json"],
-        cwd=WORKBENCH,
+        cwd=ROOT,
         check=True,
         stdout=subprocess.DEVNULL,
     )
@@ -87,27 +87,25 @@ def build() -> list[Path]:
         raise SystemExit("缺少 demand-radar/SKILL.md，拒绝打包")
     if not (WORKBENCH / "client.js").is_file() or not (WORKBENCH / "package.json").is_file():
         raise SystemExit("workbench 源码不完整，拒绝打包")
+    root_files = root_manifest.get("files", [])
+    if "workbench" not in root_files or "demand-radar" not in root_files:
+        raise SystemExit("根目录 package.json files 必须同时包含 workbench 和 demand-radar")
     DIST.mkdir(parents=True, exist_ok=True)
-    targets = [
-        DIST / f"demand-radar-skill-v{version}.zip",
-        DIST / f"demand-radar-workbench-v{wb_version}.zip",
-    ]
-    _, skill_digest = write_archive(targets[0], SOURCE, "demand-radar")
-    _, workbench_digest = write_archive(targets[1], WORKBENCH, "workbench")
-    tarball = pack_workbench_tarball(wb_version)
+    skill_archive = DIST / f"demand-radar-skill-v{version}.zip"
+    _, skill_digest = write_archive(skill_archive, SOURCE, "demand-radar")
+    tarball = pack_plugin_tarball(wb_version)
     tarball_digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
     print(f"built {tarball.relative_to(ROOT)}")
     print(f"bytes={tarball.stat().st_size}")
     print(f"sha256={tarball_digest}")
     checksum = DIST / "SHA256SUMS.txt"
     checksum.write_text(
-        f"{skill_digest}  {targets[0].name}\n"
-        f"{workbench_digest}  {targets[1].name}\n"
+        f"{skill_digest}  {skill_archive.name}\n"
         f"{tarball_digest}  {tarball.name}\n",
         encoding="utf-8",
         newline="\n",
     )
-    return targets
+    return [skill_archive, tarball]
 
 
 if __name__ == "__main__":

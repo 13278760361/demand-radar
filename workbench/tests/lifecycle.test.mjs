@@ -9,7 +9,7 @@ const PANEL_ID = 'dsh-view-demandradar-workbench';
 const ROUTE_PATH = '/api/dsh-demand-radar-workbench/leads';
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('Host entry registers one route and the bundled skill, and removes both on disposal', () => {
+test('Host entry registers both routes and the bundled skill, and removes them on disposal', () => {
   assert.deepEqual(hostInject, ['webServer', 'skills']);
   const effects = [];
   const routes = [];
@@ -34,11 +34,15 @@ test('Host entry registers one route and the bundled skill, and removes both on 
     },
   };
   applyHost(ctx);
-  assert.equal(routes.length, 1);
+  assert.equal(routes.length, 2);
   assert.equal(routes[0].kind, 'exact');
   assert.equal(routes[0].path, ROUTE_PATH);
   assert.equal(routes[0].auth, 'required');
   assert.equal(typeof routes[0].handler, 'function');
+  assert.equal(routes[1].kind, 'exact');
+  assert.equal(routes[1].path, '/api/dsh-demand-radar-workbench/acquisition');
+  assert.equal(routes[1].auth, 'required');
+  assert.equal(typeof routes[1].handler, 'function');
   assert.equal(skills.length, 1);
   assert.equal(skills[0].name, 'demand-radar');
   assert.equal(skills[0].source, 'bundled');
@@ -48,7 +52,7 @@ test('Host entry registers one route and the bundled skill, and removes both on 
   assert.ok(skills[0].description.includes('需求雷达'));
   assert.ok(skills[0].content.startsWith('# 需求雷达'));
   assert.ok(!skills[0].content.startsWith('---'));
-  assert.equal(effects.length, 2);
+  assert.equal(effects.length, 4);
   for (const effect of [...effects].reverse()) effect.dispose();
   assert.equal(routes.length, 0);
   assert.equal(skills.length, 0);

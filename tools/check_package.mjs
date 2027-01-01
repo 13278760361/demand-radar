@@ -46,6 +46,7 @@ for (const required of [
   'workbench/index.js',
   'workbench/client.js',
   'workbench/cordis.patch.yml',
+  'workbench/host/acquisition.js',
   'workbench/host/skill.js',
   'demand-radar/SKILL.md',
   'demand-radar/scripts/demandradar.py',

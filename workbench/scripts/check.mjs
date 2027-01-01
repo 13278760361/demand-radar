@@ -43,7 +43,7 @@ const repositoryRoot = path.resolve(root, '..');
 const rootPkg = JSON.parse(await fs.readFile(path.join(repositoryRoot, 'package.json'), 'utf8'));
 
 check(pkg.name === expectedName, 'package.json name must be the exact reserved package name');
-check(pkg.version === '1.1.0', 'package.json version must be 1.1.0');
+check(pkg.version === '1.2.0', 'package.json version must be 1.2.0');
 check(pkg.engines && pkg.engines.dsh === '^0.4.0-rc.2', 'package.json must declare the tested DSH engine range');
 check(pkg.private === true, 'workbench/package.json must stay private; publish the repository root package');
 check(pkg.type === 'module', 'package.json must declare type=module');
@@ -74,6 +74,7 @@ const runtimeFiles = [
   'host/leads-store.js',
   'host/http.js',
   'host/skill.js',
+  'host/acquisition.js',
   'client.js',
   'cordis.patch.yml',
   'icon.svg',
@@ -207,11 +208,18 @@ if (zhDict && enDict) {
   for (const key of staticKeys) {
     check(Object.hasOwn(zhDict, key), `client uses a localization key missing from the dictionary: ${key}`);
   }
+  for (const field of ['productName', 'productDesc', 'valueProp', 'customerProfile', 'keywords', 'regions']) {
+    for (const prefix of ['acq.field', 'acq.placeholder']) {
+      const key = `${prefix}.${field}`;
+      check(Object.hasOwn(zhDict, key), `acquisition field localization missing: ${key}`);
+      check(Object.hasOwn(enDict, key), `acquisition field localization missing: ${key}`);
+    }
+  }
 }
 
 check(!/demo|演示/i.test(await readText('index.js')) && !/\.demandradar-(demo|campus|zhuangxiu)/.test(await readText('index.js')), 'Host entry must not reference demo or other lead stores');
 
-for (const relative of ['index.js', 'host/leads-store.js', 'host/http.js', 'host/skill.js', 'client.js']) {
+for (const relative of ['index.js', 'host/leads-store.js', 'host/http.js', 'host/skill.js', 'host/acquisition.js', 'client.js']) {
   if (!(await exists(relative))) continue;
   const result = spawnSync(process.execPath, ['--check', path.join(root, relative)], {
     encoding: 'utf8',
@@ -265,6 +273,7 @@ check(
 for (const relative of [
   'package.json',
   'workbench/index.js',
+  'workbench/host/acquisition.js',
   'workbench/host/skill.js',
   'workbench/client.js',
   'workbench/cordis.patch.yml',

@@ -1,4 +1,5 @@
 /** HTTP adapter for the workbench's reads and same-origin follow-up writes. */
+import { AcquisitionError } from './acquisition.js';
 import { LeadStoreError } from './leads-store.js';
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -32,7 +33,7 @@ function sendJson(res, status, payload, { head = false } = {}) {
 }
 
 function sendError(res, error, { head = false } = {}) {
-  if (error instanceof LeadStoreError || error instanceof HttpError) {
+  if (error instanceof LeadStoreError || error instanceof HttpError || error instanceof AcquisitionError) {
     sendJson(
       res,
       error.status,
@@ -47,6 +48,66 @@ function sendError(res, error, { head = false } = {}) {
     { ok: false, error: { code: 'INTERNAL_ERROR', message: '服务器内部错误，请稍后重试。' } },
     { head },
   );
+}
+
+/**
+ * Build the Node HTTP handler for one-click acquisition runs.
+ *
+ * @param {{ runner: {
+ *   status: () => Promise<object>,
+ *   start: (profile: unknown) => Promise<object>,
+ *   cancel: () => Promise<object>,
+ * } }} options
+ */
+export function createAcquisitionHandler({ runner }) {
+  if (
+    !runner
+    || typeof runner.status !== 'function'
+    || typeof runner.start !== 'function'
+    || typeof runner.cancel !== 'function'
+  ) {
+    throw new TypeError('createAcquisitionHandler requires a runner');
+  }
+
+  return async function demandRadarAcquisitionHandler(req, res) {
+    const method = req.method || 'GET';
+    const isRead = method === 'GET' || method === 'HEAD';
+    try {
+      if (isRead) {
+        const state = await runner.status();
+        sendJson(res, 200, { ok: true, ...state }, { head: method === 'HEAD' });
+        return;
+      }
+      if (method === 'POST') {
+        if (!isSameOriginRequest(req)) {
+          throw new HttpError('ORIGIN_NOT_ALLOWED', '仅允许从本机工作台同源发起获客。', 403);
+        }
+        const contentType = String(req.headers['content-type'] || '').toLowerCase();
+        if (!contentType.startsWith('application/json')) {
+          throw new HttpError('CONTENT_TYPE_REQUIRED', '请求必须使用 application/json。', 415);
+        }
+        const payload = await readJsonBody(req);
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+          throw new HttpError('INVALID_REQUEST', '请求体必须是一个 JSON 对象。', 400);
+        }
+        if (payload.action === 'cancel') {
+          const state = await runner.cancel();
+          sendJson(res, 200, { ok: true, ...state });
+          return;
+        }
+        if (payload.action === 'start' || payload.action === undefined) {
+          const state = await runner.start(payload.profile);
+          sendJson(res, 200, { ok: true, ...state });
+          return;
+        }
+        throw new HttpError('INVALID_ACTION', '不支持的获客操作。', 400);
+      }
+      res.setHeader('Allow', 'GET, HEAD, POST');
+      throw new HttpError('METHOD_NOT_ALLOWED', '不支持的请求方法。', 405);
+    } catch (error) {
+      sendError(res, error, { head: method === 'HEAD' });
+    }
+  };
 }
 
 function isSameOriginRequest(req) {

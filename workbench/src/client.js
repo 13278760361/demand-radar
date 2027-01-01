@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
     const NS = 'demandradar.workbench';
     const PANEL_ID = 'dsh-view-demandradar-workbench';
     const API_PATH = '/api/dsh-demand-radar-workbench/leads';
+    const ACQUISITION_API_PATH = '/api/dsh-demand-radar-workbench/acquisition';
     const EXPECTED_FILE = 'leads.json';
     const POLL_MS = 2000;
     const NOTE_LIMIT = 1000;
@@ -18,7 +19,51 @@ window.__ModuleLoader__.load({
     const zh = {
       'panel.label': '需求雷达',
       'page.title': '需求雷达获客工作台',
-      'page.subtitle': '直接读写本机真实线索库，让命令行与工作台保持一致',
+      'page.subtitle': '一键获客、查看并跟进线索，直接读写本机真实线索库',
+      'acq.title': '一键获客',
+      'acq.subtitle': '填写产品画像，DSH 会自动加载 demand-radar、联网搜索，并把线索写回工作台。',
+      'acq.usage': '由你在 DSH 中配置的模型和联网搜索执行；画像会发送给这些服务。不会自动发送任何消息。',
+      'acq.loading': '正在读取产品画像…',
+      'acq.saved': '已保存画像：{product}',
+      'acq.savedMeta': '{customer} · {count} 个关键词',
+      'acq.edit': '填写 / 修改画像',
+      'acq.collapse': '收起画像',
+      'acq.start': '开始获客',
+      'acq.again': '再跑一轮',
+      'acq.starting': '正在启动…',
+      'acq.cancel': '取消本轮',
+      'acq.cancelling': '正在停止…',
+      'acq.profileError': '产品画像读取异常：{message}',
+      'acq.status.starting': '正在为本次获客创建会话…',
+      'acq.status.running': '正在后台搜索、复核并入库，耗时可能几分钟。你可以继续使用工作台。',
+      'acq.status.cancelling': '正在停止本轮获客…',
+      'acq.status.completed': '本轮获客已结束，线索列表会自动刷新。',
+      'acq.status.completedNew': '本轮获客已结束，新增 {count} 条线索；列表会自动刷新。',
+      'acq.status.completedNone': '本轮获客已结束，没有发现新增线索。',
+      'acq.status.cancelled': '本轮获客已取消，期间已写入的线索仍会保留。',
+      'acq.status.failed': '本轮获客没有正常完成。',
+      'acq.status.session': '搜索步骤和最终总结在左侧“未分组”里的会话“{title}”中；若停在等待确认，请在该会话继续。',
+      'acq.status.available': '完整步骤和总结在左侧获客会话中查看。',
+      'acq.field.productName': '产品 / 服务名称',
+      'acq.field.productDesc': '产品说明（功能 + 场景）',
+      'acq.field.valueProp': '核心价值 / 差异点',
+      'acq.field.customerProfile': '目标客户是谁',
+      'acq.field.keywords': '客户会搜的关键词',
+      'acq.field.regions': '目标地区',
+      'acq.required': '必填',
+      'acq.placeholder.productName': '例如：AI 客服机器人',
+      'acq.placeholder.productDesc': '一句话说明你卖什么、解决什么问题',
+      'acq.placeholder.valueProp': '可选：客户为什么选你',
+      'acq.placeholder.customerProfile': '例如：跨境电商独立站卖家、客服团队 1–10 人',
+      'acq.placeholder.keywords': '用逗号分隔，例如：AI 客服, 客服自动化, AI customer support',
+      'acq.placeholder.regions': '可选：中国大陆, 东南亚',
+      'acq.hint.keywords': '用逗号分隔；这些词会用于生成中英文搜索计划。',
+      'acq.hint.regions': '可选；多个地区用逗号分隔。',
+      'acq.error.required': '请先填写：{fields}',
+      'acq.error.run': '获客任务失败：{message}',
+      'acq.error.start': '无法启动获客：{message}',
+      'acq.error.cancel': '无法取消：{message}',
+      'acq.error.refresh': '获客状态读取失败：{message}',
       'source.label': '唯一数据源',
       'sync.loading': '正在读取线索库…',
       'sync.ok': '已同步',
@@ -96,7 +141,7 @@ window.__ModuleLoader__.load({
       'list.emptyTitle': '暂无符合条件的线索',
       'list.emptyHint': '调整搜索或筛选条件后再试。',
       'list.emptyAllTitle': '线索库中没有线索',
-      'list.emptyAllHint': '运行 demand-radar 导入或复核线索后，这里会自动出现。',
+      'list.emptyAllHint': '点击上方“开始获客”，或运行 demand-radar 导入线索后，这里会自动出现。',
       'list.clearFilters': '清除搜索与筛选',
       'list.loading': '正在读取线索…',
       'list.itemAria': '查看线索：{title}',
@@ -185,7 +230,51 @@ window.__ModuleLoader__.load({
     const en = {
       'panel.label': 'Demand Radar',
       'page.title': 'Demand Radar workbench',
-      'page.subtitle': 'Read and update the real lead store on this computer',
+      'page.subtitle': 'Start acquisition, review leads, and follow up against the real local lead store',
+      'acq.title': 'One-click acquisition',
+      'acq.subtitle': 'Fill in your product profile. DSH loads demand-radar, searches the web, and writes leads back to this workbench.',
+      'acq.usage': 'Runs on the model and web search configured in DSH; the profile is sent to those services. Nothing is sent to prospects automatically.',
+      'acq.loading': 'Loading the saved product profile…',
+      'acq.saved': 'Saved profile: {product}',
+      'acq.savedMeta': '{customer} · {count} keywords',
+      'acq.edit': 'Edit profile',
+      'acq.collapse': 'Hide profile',
+      'acq.start': 'Start acquisition',
+      'acq.again': 'Run again',
+      'acq.starting': 'Starting…',
+      'acq.cancel': 'Cancel run',
+      'acq.cancelling': 'Stopping…',
+      'acq.profileError': 'Could not read the product profile: {message}',
+      'acq.status.starting': 'Creating a session for this acquisition run…',
+      'acq.status.running': 'Searching, reviewing, and importing in the background. This can take a few minutes; you can keep using the workbench.',
+      'acq.status.cancelling': 'Stopping this acquisition run…',
+      'acq.status.completed': 'This run has ended. The lead list refreshes automatically.',
+      'acq.status.completedNew': 'This run has ended with {count} new leads; the list refreshes automatically.',
+      'acq.status.completedNone': 'This run has ended with no new leads.',
+      'acq.status.cancelled': 'This run was cancelled. Leads already written are kept.',
+      'acq.status.failed': 'This acquisition run did not finish successfully.',
+      'acq.status.session': 'Search steps and the final summary are in the session "{title}" under Ungrouped on the left. If it is waiting for confirmation, continue there.',
+      'acq.status.available': 'See the left acquisition session for the full steps and summary.',
+      'acq.field.productName': 'Product or service name',
+      'acq.field.productDesc': 'Product description (function and use case)',
+      'acq.field.valueProp': 'Core value or differentiator',
+      'acq.field.customerProfile': 'Who is the target customer?',
+      'acq.field.keywords': 'Keywords customers search for',
+      'acq.field.regions': 'Target regions',
+      'acq.required': 'Required',
+      'acq.placeholder.productName': 'e.g. AI customer support bot',
+      'acq.placeholder.productDesc': 'One sentence about what you sell and the problem it solves',
+      'acq.placeholder.valueProp': 'Optional: why customers choose you',
+      'acq.placeholder.customerProfile': 'e.g. cross-border store owners, 1–10 person support teams',
+      'acq.placeholder.keywords': 'Comma-separated, e.g. AI support, customer service automation',
+      'acq.placeholder.regions': 'Optional: Mainland China, Southeast Asia',
+      'acq.hint.keywords': 'Comma-separated; used to generate Chinese and English search plans.',
+      'acq.hint.regions': 'Optional; separate multiple regions with commas.',
+      'acq.error.required': 'Please fill in: {fields}',
+      'acq.error.run': 'Acquisition failed: {message}',
+      'acq.error.start': 'Could not start acquisition: {message}',
+      'acq.error.cancel': 'Could not cancel: {message}',
+      'acq.error.refresh': 'Could not read acquisition status: {message}',
       'source.label': 'Single data source',
       'sync.loading': 'Reading the lead store…',
       'sync.ok': 'Synced',
@@ -263,7 +352,7 @@ window.__ModuleLoader__.load({
       'list.emptyTitle': 'No leads match these criteria',
       'list.emptyHint': 'Adjust the search or filters and try again.',
       'list.emptyAllTitle': 'No leads yet',
-      'list.emptyAllHint': 'Leads imported or reviewed with demand-radar appear here automatically.',
+      'list.emptyAllHint': 'Click Start acquisition above, or run the demand-radar workflow; new leads will appear here.',
       'list.clearFilters': 'Clear search and filters',
       'list.loading': 'Reading leads…',
       'list.itemAria': 'View lead: {title}',
@@ -364,6 +453,25 @@ window.__ModuleLoader__.load({
       verdict: null,
       source: null,
       score: null,
+    });
+    const ACQ_EMPTY_PROFILE = Object.freeze({
+      productName: '',
+      productDesc: '',
+      valueProp: '',
+      customerProfile: '',
+      keywords: '',
+      regions: '',
+    });
+    const ACQ_REQUIRED_FIELDS = ['productName', 'productDesc', 'customerProfile', 'keywords'];
+    const ACQ_ACTIVE_PHASES = new Set(['starting', 'running', 'cancelling']);
+    const ACQ_PHASES = new Set([...ACQ_ACTIVE_PHASES, 'completed', 'failed', 'cancelled']);
+    const ACQ_FIELD_LIMITS = Object.freeze({
+      productName: 120,
+      productDesc: 2000,
+      valueProp: 1000,
+      customerProfile: 1000,
+      keywords: 2000,
+      regions: 500,
     });
     const CONTACT_FIELDS = [
       ['emails', 'email'],
@@ -628,6 +736,59 @@ window.__ModuleLoader__.load({
         dataUpdatedAt: text(payload.dataUpdatedAt) || null,
         generatedAt: text(payload.generatedAt) || null,
       };
+    }
+
+    function normalizeAcquisitionProfile(value) {
+      const profile = { ...ACQ_EMPTY_PROFILE };
+      if (isRecord(value)) {
+        for (const key of Object.keys(profile)) {
+          if (typeof value[key] === 'string') profile[key] = value[key];
+        }
+      }
+      return profile;
+    }
+
+    function normalizeAcquisitionRun(value) {
+      if (!isRecord(value) || typeof value.phase !== 'string' || !ACQ_PHASES.has(value.phase)) return null;
+      return {
+        id: text(value.id),
+        phase: value.phase,
+        startedAt: text(value.startedAt) || null,
+        finishedAt: text(value.finishedAt) || null,
+        sessionId: text(value.sessionId) || null,
+        sessionTitle: text(value.sessionTitle) || null,
+        productName: text(value.productName) || null,
+        error: text(value.error) || null,
+        newLeadCount: typeof value.newLeadCount === 'number' && Number.isFinite(value.newLeadCount)
+          ? value.newLeadCount
+          : null,
+      };
+    }
+
+    function normalizeAcquisitionPayload(payload) {
+      if (!isRecord(payload) || !isRecord(payload.profile)) {
+        const error = new Error('Invalid response');
+        error.name = 'ApiError';
+        error.code = 'INVALID_RESPONSE';
+        throw error;
+      }
+      return {
+        run: normalizeAcquisitionRun(payload.run),
+        profile: normalizeAcquisitionProfile(payload.profile),
+        profileError: text(payload.profileError) || null,
+      };
+    }
+
+    function acquisitionProfileReady(profile) {
+      return ACQ_REQUIRED_FIELDS.every(field => typeof profile[field] === 'string' && profile[field].trim().length > 0);
+    }
+
+    function acquisitionKeywordCount(value) {
+      return text(value).split(/[,，;；\n]+/u).map(item => item.trim()).filter(Boolean).length;
+    }
+
+    function missingAcquisitionFields(profile, t) {
+      return ACQ_REQUIRED_FIELDS.filter(field => !text(profile[field]).trim()).map(field => t(`acq.field.${field}`));
     }
 
     function translateError(error, t) {
@@ -1295,6 +1456,418 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function AcquisitionPanel({ t }) {
+      const [form, setForm] = useState({ ...ACQ_EMPTY_PROFILE });
+      const [expanded, setExpanded] = useState(false);
+      const [profileLoaded, setProfileLoaded] = useState(false);
+      const [acquisition, setAcquisition] = useState({
+        loading: true,
+        run: null,
+        profileError: null,
+        error: null,
+      });
+      const [submitting, setSubmitting] = useState(false);
+      const [cancelling, setCancelling] = useState(false);
+      const [actionError, setActionError] = useState('');
+      const aliveRef = useRef(true);
+      const initializedRef = useRef(false);
+      const pollingRef = useRef(false);
+
+      const refresh = useCallback(async () => {
+        if (pollingRef.current) return;
+        pollingRef.current = true;
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+          if (!initializedRef.current) {
+            initializedRef.current = true;
+            setForm(next.profile);
+            setExpanded(!acquisitionProfileReady(next.profile));
+            setProfileLoaded(true);
+          }
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setAcquisition(previous => ({
+            ...previous,
+            loading: false,
+            error: t('acq.error.refresh', { message: translateError(error, t) }),
+          }));
+        } finally {
+          pollingRef.current = false;
+        }
+      }, [t]);
+
+      useEffect(() => {
+        aliveRef.current = true;
+        void refresh();
+        const tick = () => {
+          if (document.visibilityState !== 'hidden') void refresh();
+        };
+        const interval = window.setInterval(tick, POLL_MS);
+        const onVisibility = () => {
+          if (document.visibilityState === 'visible') void refresh();
+        };
+        window.addEventListener('focus', tick);
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+          aliveRef.current = false;
+          pollingRef.current = false;
+          window.clearInterval(interval);
+          window.removeEventListener('focus', tick);
+          document.removeEventListener('visibilitychange', onVisibility);
+        };
+      }, [refresh]);
+
+      const run = acquisition.run;
+      const active = Boolean(run && ACQ_ACTIVE_PHASES.has(run.phase));
+      const terminal = Boolean(run && !active);
+      const savedReady = acquisitionProfileReady(form);
+      const keywordCount = acquisitionKeywordCount(form.keywords);
+      const busy = submitting || cancelling;
+      const startLabel = submitting
+        ? t('acq.starting')
+        : terminal
+          ? t('acq.again')
+          : t('acq.start');
+
+      const updateField = useCallback((field, value) => {
+        setForm(previous => ({ ...previous, [field]: value }));
+        if (actionError) setActionError('');
+      }, [actionError]);
+
+      const startRun = useCallback(async () => {
+        if (active || submitting || cancelling) return;
+        const missing = missingAcquisitionFields(form, t);
+        if (missing.length > 0) {
+          setExpanded(true);
+          setActionError(t('acq.error.required', { fields: missing.join(', ') }));
+          return;
+        }
+        setActionError('');
+        setSubmitting(true);
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'start', profile: form }),
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+          setExpanded(Boolean(next.run && next.run.phase === 'failed'));
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setActionError(t('acq.error.start', { message: translateError(error, t) }));
+          void refresh();
+        } finally {
+          if (aliveRef.current) setSubmitting(false);
+        }
+      }, [active, cancelling, form, refresh, submitting, t]);
+
+      const cancelRun = useCallback(async () => {
+        if (!active || cancelling) return;
+        setActionError('');
+        setCancelling(true);
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'cancel' }),
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setActionError(t('acq.error.cancel', { message: translateError(error, t) }));
+          void refresh();
+        } finally {
+          if (aliveRef.current) setCancelling(false);
+        }
+      }, [active, cancelling, refresh, t]);
+
+      let statusText = '';
+      let statusIcon = 'clock';
+      let statusTone = 'muted';
+      if (run) {
+        if (run.phase === 'starting') {
+          statusText = t('acq.status.starting');
+          statusTone = 'active';
+        } else if (run.phase === 'running') {
+          statusText = t('acq.status.running');
+          statusTone = 'active';
+        } else if (run.phase === 'cancelling') {
+          statusText = t('acq.status.cancelling');
+          statusTone = 'active';
+        } else if (run.phase === 'completed') {
+          statusText = run.newLeadCount !== null && run.newLeadCount > 0
+            ? t('acq.status.completedNew', { count: run.newLeadCount })
+            : run.newLeadCount === 0
+              ? t('acq.status.completedNone')
+              : t('acq.status.completed');
+          statusTone = 'success';
+          statusIcon = 'check';
+        } else if (run.phase === 'cancelled') {
+          statusText = t('acq.status.cancelled');
+          statusIcon = 'inbox';
+        } else if (run.phase === 'failed') {
+          statusText = run.error
+            ? t('acq.error.run', { message: run.error })
+            : t('acq.status.failed');
+          statusTone = 'error';
+          statusIcon = 'alert';
+        }
+      }
+      const sessionHint = run && run.sessionId
+        ? t('acq.status.session', { title: run.sessionTitle || run.sessionId })
+        : '';
+
+      const statusBox = run
+        ? h(
+            'div',
+            {
+              className: `dr-acqStatus dr-acqStatus--${statusTone}`,
+              role: statusTone === 'error' ? 'alert' : 'status',
+              'aria-live': statusTone === 'error' ? 'assertive' : 'polite',
+            },
+            h(
+              'span',
+              { className: 'dr-acqStatusIcon', 'aria-hidden': true },
+              statusTone === 'active'
+                ? h('span', { className: 'dr-spinner' })
+                : h(Icon, { name: statusIcon, size: 17 }),
+            ),
+            h(
+              'div',
+              { className: 'dr-acqStatusBody' },
+              h('p', { className: 'dr-acqStatusText' }, statusText),
+              sessionHint ? h('p', { className: 'dr-acqStatusHint' }, sessionHint) : null,
+            ),
+            active && run.sessionId
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dr-button',
+                    disabled: cancelling,
+                    onClick: () => { void cancelRun(); },
+                  },
+                  h(Icon, { name: 'close', size: 13 }),
+                  cancelling ? t('acq.cancelling') : t('acq.cancel'),
+                )
+              : null,
+          )
+        : null;
+
+      const field = (name, options = {}) => {
+        const {
+          multiline = false,
+          rows = 2,
+          wide = false,
+          required = false,
+          hint = null,
+        } = options;
+        const inputProps = {
+          className: `dr-acqInput${multiline ? ' dr-acqInput--area' : ''}`,
+          value: form[name],
+          placeholder: t(`acq.placeholder.${name}`),
+          maxLength: ACQ_FIELD_LIMITS[name],
+          disabled: active || submitting,
+          'aria-required': required ? 'true' : undefined,
+          onChange: event => updateField(name, event.target.value),
+        };
+        return h(
+          'label',
+          { className: `dr-acqField${wide ? ' dr-acqField--wide' : ''}` },
+          h(
+            'span',
+            { className: 'dr-acqLabel' },
+            t(`acq.field.${name}`),
+            required
+              ? h('span', { className: 'dr-acqRequired', title: t('acq.required') }, '*')
+              : null,
+          ),
+          multiline
+            ? h('textarea', { ...inputProps, rows })
+            : h('input', { ...inputProps, type: 'text' }),
+          hint ? h('span', { className: 'dr-acqFieldHint' }, hint) : null,
+        );
+      };
+
+      const formBody = h(
+        'form',
+        {
+          className: 'dr-acqForm',
+          onSubmit: event => {
+            event.preventDefault();
+            void startRun();
+          },
+        },
+        field('productName', { required: true }),
+        field('regions'),
+        field('productDesc', { multiline: true, rows: 3, wide: true, required: true }),
+        field('valueProp', { multiline: true, rows: 2, wide: true }),
+        field('customerProfile', { multiline: true, rows: 2, wide: true, required: true }),
+        field('keywords', {
+          multiline: true,
+          rows: 2,
+          wide: true,
+          required: true,
+          hint: t('acq.hint.keywords'),
+        }),
+        h(
+          'div',
+          { className: 'dr-acqFormActions' },
+          h(
+            'button',
+            {
+              type: 'submit',
+              className: 'dr-button dr-button--primary',
+              disabled: active || busy,
+            },
+            h(Icon, { name: 'search', size: 14 }),
+            startLabel,
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dr-linkButton',
+              disabled: active || busy,
+              onClick: () => setExpanded(false),
+            },
+            t('acq.collapse'),
+          ),
+        ),
+      );
+
+      const summary = savedReady
+        ? h(
+            'div',
+            { className: 'dr-acqSummary' },
+            h(
+              'div',
+              { className: 'dr-acqSummaryText' },
+              h('p', { className: 'dr-acqSummaryProduct' }, t('acq.saved', { product: form.productName })),
+              h(
+                'p',
+                { className: 'dr-acqSummaryMeta' },
+                t('acq.savedMeta', { customer: form.customerProfile, count: keywordCount }),
+              ),
+            ),
+            !active
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dr-button dr-button--primary',
+                    disabled: busy,
+                    onClick: () => { void startRun(); },
+                  },
+                  h(Icon, { name: 'search', size: 14 }),
+                  startLabel,
+                )
+              : null,
+          )
+        : null;
+
+      const canEdit = profileLoaded;
+      return h(
+        'section',
+        { className: 'dr-acq', 'aria-label': t('acq.title') },
+        h(
+          'div',
+          { className: 'dr-acqHead' },
+          h(
+            'div',
+            { className: 'dr-acqIdentity' },
+            h('span', { className: 'dr-acqIcon', 'aria-hidden': true }, h(Icon, { name: 'search', size: 18 })),
+            h(
+              'div',
+              { className: 'dr-acqHeading' },
+              h('h2', { className: 'dr-acqTitle' }, t('acq.title')),
+              h('p', { className: 'dr-acqSubtitle' }, t('acq.subtitle')),
+            ),
+          ),
+          canEdit
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dr-linkButton',
+                  'aria-expanded': expanded,
+                  disabled: active || busy,
+                  onClick: () => setExpanded(previous => !previous),
+                },
+                expanded ? t('acq.collapse') : t('acq.edit'),
+              )
+            : null,
+        ),
+        acquisition.error
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h('span', { className: 'dr-acqBannerText' }, acquisition.error),
+              h(
+                'button',
+                { type: 'button', className: 'dr-linkButton', onClick: () => { void refresh(); } },
+                t('sync.retry'),
+              ),
+            )
+          : null,
+        acquisition.profileError
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h(
+                'span',
+                { className: 'dr-acqBannerText' },
+                t('acq.profileError', { message: acquisition.profileError }),
+              ),
+            )
+          : null,
+        actionError
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h('span', { className: 'dr-acqBannerText' }, actionError),
+            )
+          : null,
+        statusBox,
+        expanded
+          ? formBody
+          : savedReady
+            ? summary
+            : !profileLoaded && acquisition.loading
+              ? h('p', { className: 'dr-muted dr-acqLoading' }, t('acq.loading'))
+              : null,
+        h('p', { className: 'dr-acqUsage' }, t('acq.usage')),
+      );
+    }
+
     function WorkbenchPage(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
       const [snapshot, setSnapshot] = useState(null);
@@ -1918,6 +2491,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'dr-content' },
             header,
+            h(AcquisitionPanel, { t }),
             !snapshot && sync.phase === 'loading'
               ? h(
                   Fragment,

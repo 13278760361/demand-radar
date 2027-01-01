@@ -10,15 +10,60 @@ window.__ModuleLoader__.load({
     const NS = 'demandradar.workbench';
     const PANEL_ID = 'dsh-view-demandradar-workbench';
     const API_PATH = '/api/dsh-demand-radar-workbench/leads';
+    const ACQUISITION_API_PATH = '/api/dsh-demand-radar-workbench/acquisition';
     const EXPECTED_FILE = 'leads.json';
     const POLL_MS = 2000;
     const NOTE_LIMIT = 1000;
-    const CSS = ".dr-page,\n.dr-page *,\n.dr-page *::before,\n.dr-page *::after {\n  box-sizing: border-box;\n}\n\n.dr-page {\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.6;\n  scrollbar-gutter: stable;\n}\n\n.dr-page button,\n.dr-page input,\n.dr-page textarea,\n.dr-page select {\n  font: inherit;\n  color: inherit;\n}\n\n.dr-page button:focus-visible,\n.dr-page a:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n\n.dr-content {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  width: 100%;\n  max-width: 1440px;\n  min-height: 100%;\n  margin: 0 auto;\n  padding: 28px clamp(18px, 3.2vw, 40px) 36px;\n}\n\nhtml[data-platform='darwin'] .dr-content {\n  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));\n}\n\n.dr-header {\n  display: flex;\n  flex: none;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 14px 20px;\n}\n\n.dr-identity {\n  display: flex;\n  flex: 1 1 460px;\n  align-items: flex-start;\n  gap: 12px;\n  min-width: 0;\n}\n\n.dr-logo {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent);\n  border-radius: 12px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-identityText {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n\n.dr-title {\n  margin: 0;\n  font-size: 20px;\n  line-height: 28px;\n  font-weight: 600;\n  letter-spacing: -0.01em;\n}\n\n.dr-subtitle {\n  margin: 2px 0 8px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dr-source {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  max-width: 100%;\n  min-width: 0;\n  padding: 4px 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.dr-sourceLabel {\n  flex: none;\n}\n\n.dr-sourcePath {\n  min-width: 0;\n  overflow: hidden;\n  color: var(--dsw-alias-label-primary);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  direction: ltr;\n  unicode-bidi: plaintext;\n}\n\n.dr-headerActions {\n  display: flex;\n  flex: none;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 9px;\n}\n\n.dr-sync {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.dr-syncDot {\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dsw-alias-state-success-primary);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 18%, transparent);\n}\n\n.dr-syncDot--warn {\n  background: var(--dsw-alias-state-warn-primary);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 18%, transparent);\n}\n\n.dr-syncDot--loading {\n  background: var(--dsw-alias-state-idle-primary);\n  box-shadow: none;\n}\n\n.dr-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.dr-button:hover {\n  border-color: var(--dsw-alias-border-l2);\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-button:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n\n.dr-button:disabled:hover {\n  border-color: var(--dsw-alias-border-l1);\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-button--primary {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-button--primary:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  opacity: 0.88;\n}\n\n.dr-button--primary:disabled:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n}\n\n.dr-linkButton {\n  padding: 3px 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 12px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dr-linkButton:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n}\n\n.dr-linkButton:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n\n.dr-spinner {\n  display: inline-block;\n  flex: none;\n  width: 13px;\n  height: 13px;\n  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);\n  border-top-color: currentColor;\n  border-radius: 50%;\n  animation: dr-spin 0.8s linear infinite;\n}\n\n.dr-loadingBar {\n  position: relative;\n  flex: none;\n  height: 3px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n}\n\n.dr-loadingBar::after {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: -35%;\n  width: 35%;\n  border-radius: inherit;\n  background: var(--dsw-alias-brand-primary);\n  content: '';\n  animation: dr-indeterminate 1.25s ease-in-out infinite;\n}\n\n@keyframes dr-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n@keyframes dr-indeterminate {\n  from {\n    left: -35%;\n  }\n\n  to {\n    left: 100%;\n  }\n}\n\n.dr-kpis {\n  display: grid;\n  flex: none;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px;\n}\n\n.dr-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n  padding: 12px 14px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-kpiLabel {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.dr-kpiDot {\n  flex: none;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--dsw-alias-state-idle-primary);\n}\n\n.dr-kpiDot--warn {\n  background: var(--dsw-alias-state-warn-primary);\n}\n\n.dr-kpiDot--success {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n.dr-kpiDot--brand {\n  background: var(--dsw-alias-brand-primary);\n}\n\n.dr-kpiValue {\n  font-size: 26px;\n  line-height: 34px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.02em;\n}\n\n.dr-kpiHint {\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-filters {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  gap: 11px;\n  padding: 12px 14px 14px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-filtersHead {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px 10px;\n}\n\n.dr-filtersTitleWrap {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 8px;\n  min-width: 0;\n}\n\n.dr-filtersTitle {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-filtersCount {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n\n.dr-chipGroups {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 11px 18px;\n  align-items: start;\n}\n\n.dr-chipGroup {\n  min-width: 0;\n}\n\n.dr-chipGroupLabel {\n  margin-bottom: 5px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.dr-chipRow {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.dr-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 26px;\n  padding: 0 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.dr-chip:hover {\n  border-color: var(--dsw-alias-border-l2);\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, var(--dsw-alias-bg-layer-2));\n}\n\n.dr-chip--active {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-chip--active:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n}\n\n.dr-chipCount {\n  min-width: 20px;\n  padding: 2px 5px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1.4;\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n.dr-chip--active .dr-chipCount {\n  background: color-mix(in srgb, var(--dsw-alias-bg-base) 20%, transparent);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-errorBanner {\n  display: flex;\n  flex: none;\n  align-items: flex-start;\n  gap: 9px;\n  padding: 10px 12px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12.5px;\n  line-height: 1.6;\n}\n\n.dr-errorBanner > .dr-errorBannerText {\n  flex: 1;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.dr-errorBanner .dr-linkButton {\n  flex: none;\n  color: inherit;\n}\n\n.dr-errorBanner .dr-linkButton:hover {\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}\n\n.dr-initialError {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 9px;\n  min-height: 320px;\n  padding: 26px 20px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n  text-align: center;\n}\n\n.dr-initialErrorIcon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 3px;\n  border-radius: 50%;\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-workspace {\n  display: grid;\n  flex: none;\n  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.45fr);\n  gap: 14px;\n  height: clamp(500px, 58vh, 760px);\n  min-height: 500px;\n  align-items: stretch;\n}\n\n.dr-card {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-cardHeader {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  gap: 10px;\n  padding: 14px 14px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.dr-search {\n  position: relative;\n  display: flex;\n  align-items: center;\n}\n\n.dr-searchIcon {\n  position: absolute;\n  left: 10px;\n  display: flex;\n  color: var(--dsw-alias-label-secondary);\n  pointer-events: none;\n}\n\n.dr-input {\n  width: 100%;\n  height: 36px;\n  padding: 0 34px 0 33px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  outline: none;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dr-input::placeholder {\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.85;\n}\n\n.dr-input:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-input:focus {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);\n}\n\n.dr-searchClear {\n  position: absolute;\n  right: 4px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n.dr-searchClear:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-listTools {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px 10px;\n  min-width: 0;\n}\n\n.dr-resultCount {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-sort {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n\n.dr-selectWrap {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  min-width: 0;\n}\n\n.dr-selectArrow {\n  position: absolute;\n  right: 8px;\n  display: flex;\n  color: var(--dsw-alias-label-secondary);\n  pointer-events: none;\n}\n\n.dr-select {\n  max-width: 100%;\n  height: 32px;\n  padding: 0 28px 0 10px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  outline: none;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.2;\n  cursor: pointer;\n  appearance: none;\n  -webkit-appearance: none;\n}\n\n.dr-select--compact {\n  height: 28px;\n  padding: 0 26px 0 8px;\n  font-size: 12px;\n}\n\n.dr-select:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-select:focus-visible {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);\n}\n\n.dr-select:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.dr-select option {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-listRegion {\n  flex: 1;\n  min-height: 0;\n  overflow: auto;\n  padding: 8px;\n  scrollbar-gutter: stable;\n}\n\n.dr-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.dr-listItem {\n  margin: 0;\n  padding: 0;\n}\n\n.dr-item {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  width: 100%;\n  min-width: 0;\n  padding: 10px 10px 10px 11px;\n  border: 1px solid transparent;\n  border-left: 3px solid transparent;\n  border-radius: 10px;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n\n.dr-item:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);\n}\n\n.dr-item--selected {\n  border-color: var(--dsw-alias-border-l1);\n  border-left-color: var(--dsw-alias-brand-primary);\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-item--selected:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-itemTop {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  min-width: 0;\n}\n\n.dr-itemTitle {\n  display: -webkit-box;\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.45;\n  font-weight: 500;\n  overflow-wrap: anywhere;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n\n.dr-itemScore {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.4;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-itemScoreValue {\n  min-width: 20px;\n  color: var(--dsw-alias-label-primary);\n  font-weight: 500;\n  text-align: right;\n}\n\n.dr-itemSnippet {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12.5px;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n\n.dr-itemMeta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 6px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.45;\n}\n\n.dr-itemChannel {\n  margin-left: auto;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.dr-grade {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1;\n  font-weight: 600;\n}\n\n.dr-grade--large {\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  font-size: 13px;\n}\n\n.dr-badge--success,\n.dr-grade--success {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent);\n  color: var(--dsw-alias-state-success-primary);\n}\n\n.dr-badge--warn,\n.dr-grade--warn {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 11%, transparent);\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.dr-badge--error,\n.dr-grade--error {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-badge--brand,\n.dr-grade--brand {\n  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-badge--idle,\n.dr-grade--idle {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-idle-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-idle-primary) 10%, transparent);\n  color: var(--dsw-alias-state-idle-primary);\n}\n\n.dr-empty {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  min-height: 190px;\n  padding: 30px 20px;\n  color: var(--dsw-alias-label-secondary);\n  text-align: center;\n}\n\n.dr-emptyIcon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 3px;\n  border-radius: 50%;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-emptyTitle {\n  margin: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.5;\n  font-weight: 500;\n}\n\n.dr-emptyHint {\n  max-width: 380px;\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12.5px;\n  line-height: 1.65;\n}\n\n.dr-detail {\n  display: flex;\n  flex: 1;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.dr-detailScroll {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 15px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  padding: 18px 20px 26px;\n  scrollbar-gutter: stable;\n}\n\n.dr-detailHead {\n  display: flex;\n  align-items: flex-start;\n  gap: 14px;\n  min-width: 0;\n}\n\n.dr-detailTitleWrap {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 7px;\n  min-width: 0;\n}\n\n.dr-badgeRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n}\n\n.dr-detailTitle {\n  margin: 0;\n  font-size: 18px;\n  line-height: 1.5;\n  font-weight: 600;\n  letter-spacing: -0.01em;\n  overflow-wrap: anywhere;\n}\n\n.dr-metaRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 12px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dr-metaItem {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 4px;\n  max-width: 100%;\n  min-width: 0;\n}\n\n.dr-metaLabel {\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.82;\n}\n\n.dr-metaValue {\n  max-width: 240px;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-openLink {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 6px;\n  border-radius: 6px;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 12px;\n  line-height: 1.4;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.dr-openLink:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n  text-decoration: underline;\n}\n\n.dr-scoreBox {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  align-items: center;\n  gap: 2px;\n  width: 78px;\n  padding: 9px 8px 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-2);\n  text-align: center;\n}\n\n.dr-scoreValue {\n  font-size: 27px;\n  line-height: 32px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.02em;\n}\n\n.dr-scoreCaption {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 10.5px;\n  line-height: 1.35;\n}\n\n.dr-follow {\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  padding: 13px 14px 14px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, var(--dsw-alias-border-l1));\n  border-radius: 12px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, var(--dsw-alias-bg-layer-2));\n}\n\n.dr-followHead {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.dr-followHeadIcon {\n  display: inline-flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-followTitle {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-followTop {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  gap: 9px 14px;\n}\n\n.dr-field {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n}\n\n.dr-field--status {\n  flex: 0 1 190px;\n  min-width: 160px;\n}\n\n.dr-field--note {\n  width: 100%;\n}\n\n.dr-label {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.dr-help {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.dr-statusHelp {\n  flex: 1 1 220px;\n  min-width: 180px;\n  padding-bottom: 5px;\n}\n\n.dr-noteHead {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.dr-counter {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-textarea {\n  display: block;\n  width: 100%;\n  min-height: 78px;\n  padding: 9px 10px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  outline: none;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.65;\n  resize: vertical;\n}\n\n.dr-textarea::placeholder {\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.85;\n}\n\n.dr-textarea:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-textarea:focus {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);\n}\n\n.dr-textarea:disabled {\n  opacity: 0.6;\n}\n\n.dr-followFooter {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 9px 12px;\n}\n\n.dr-followFooter .dr-help {\n  flex: 1 1 230px;\n}\n\n.dr-section {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n  padding-top: 14px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.dr-sectionTitle {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-sectionIcon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-kv {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.dr-k {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n.dr-v {\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.65;\n  overflow-wrap: anywhere;\n}\n\n.dr-quote {\n  margin: 0;\n  padding: 10px 12px;\n  border-left: 3px solid var(--dsw-alias-brand-primary);\n  border-radius: 0 8px 8px 0;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.75;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-muted {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n.dr-sectionHint {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.dr-reasons {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding-left: 18px;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n.dr-reasons li::marker {\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-signalRow {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.dr-signal {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 24px;\n  padding: 0 7px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 7px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.dr-signalValue {\n  color: var(--dsw-alias-label-primary);\n  font-weight: 500;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-signal--negative .dr-signalValue {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-tagRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px;\n}\n\n.dr-tag {\n  display: inline-flex;\n  align-items: center;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);\n  color: var(--dsw-alias-label-primary);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.dr-inlineMeta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px 12px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dr-replyGroup {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dr-reply {\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.75;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-contactGrid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 7px;\n}\n\n.dr-contact {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  padding: 7px 9px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-contactLabel {\n  flex: none;\n  min-width: 44px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n}\n\n.dr-contactValue {\n  min-width: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.55;\n  text-decoration: none;\n  overflow-wrap: anywhere;\n}\n\na.dr-contactValue:hover {\n  color: var(--dsw-alias-brand-primary);\n  text-decoration: underline;\n}\n\n.dr-noteRaw {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 9px 11px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-noteRow {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n}\n\n.dr-noteRow--timed {\n  margin-top: 6px;\n  padding-top: 6px;\n  border-top: 1px dashed var(--dsw-alias-border-l1);\n}\n\n.dr-noteRow--timed:first-child {\n  margin-top: 0;\n  padding-top: 0;\n  border-top: 0;\n}\n\n.dr-noteTime {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.65;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.dr-noteText {\n  flex: 1;\n  min-width: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.7;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-enrich {\n  display: grid;\n  gap: 5px;\n  padding: 9px 11px;\n  border: 1px dashed var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-toast {\n  position: fixed;\n  right: 22px;\n  bottom: 22px;\n  z-index: 1000;\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  max-width: min(430px, calc(100vw - 32px));\n  padding: 10px 11px 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 11px;\n  background: var(--dsw-alias-bg-overlay);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 14px 36px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dr-toast--error {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 35%, var(--dsw-alias-border-l1));\n}\n\n.dr-toastIcon {\n  display: flex;\n  flex: none;\n  margin-top: 2px;\n  color: var(--dsw-alias-state-success-primary);\n}\n\n.dr-toast--error .dr-toastIcon {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-toastMessage {\n  flex: 1;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.dr-toastClose {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n.dr-toastClose:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-navGlyph {\n  display: block;\n  overflow: visible;\n}\n\n@media (max-width: 900px) {\n  .dr-kpis {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .dr-workspace {\n    grid-template-columns: 1fr;\n    height: auto;\n    min-height: 0;\n  }\n\n  .dr-listCard {\n    height: 460px;\n  }\n\n  .dr-detailCard {\n    height: clamp(540px, 72vh, 760px);\n  }\n}\n\n@media (max-width: 560px) {\n  .dr-content {\n    padding-right: 16px;\n    padding-left: 16px;\n  }\n\n  .dr-kpis {\n    gap: 8px;\n  }\n\n  .dr-kpi {\n    padding: 10px 12px;\n  }\n\n  .dr-kpiValue {\n    font-size: 24px;\n    line-height: 30px;\n  }\n\n  .dr-detailScroll {\n    padding: 14px 14px 22px;\n  }\n\n  .dr-detailHead {\n    flex-wrap: wrap;\n  }\n\n  .dr-scoreBox {\n    flex-direction: row;\n    align-items: center;\n    justify-content: flex-start;\n    width: 100%;\n    padding: 7px 10px;\n    gap: 8px;\n    text-align: left;\n  }\n\n  .dr-scoreValue {\n    font-size: 24px;\n    line-height: 28px;\n  }\n\n  .dr-contactGrid {\n    grid-template-columns: 1fr;\n  }\n\n  .dr-toast {\n    right: 12px;\n    bottom: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dr-spinner,\n  .dr-loadingBar::after {\n    animation: none;\n  }\n\n  .dr-loadingBar::after {\n    left: 32%;\n    width: 36%;\n  }\n}\n";
+    const CSS = ".dr-page,\n.dr-page *,\n.dr-page *::before,\n.dr-page *::after {\n  box-sizing: border-box;\n}\n\n.dr-page {\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.6;\n  scrollbar-gutter: stable;\n}\n\n.dr-page button,\n.dr-page input,\n.dr-page textarea,\n.dr-page select {\n  font: inherit;\n  color: inherit;\n}\n\n.dr-page button:focus-visible,\n.dr-page a:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 2px;\n}\n\n.dr-content {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  width: 100%;\n  max-width: 1440px;\n  min-height: 100%;\n  margin: 0 auto;\n  padding: 28px clamp(18px, 3.2vw, 40px) 36px;\n}\n\nhtml[data-platform='darwin'] .dr-content {\n  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));\n}\n\n.dr-header {\n  display: flex;\n  flex: none;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 14px 20px;\n}\n\n.dr-identity {\n  display: flex;\n  flex: 1 1 460px;\n  align-items: flex-start;\n  gap: 12px;\n  min-width: 0;\n}\n\n.dr-logo {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent);\n  border-radius: 12px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-identityText {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n\n.dr-title {\n  margin: 0;\n  font-size: 20px;\n  line-height: 28px;\n  font-weight: 600;\n  letter-spacing: -0.01em;\n}\n\n.dr-subtitle {\n  margin: 2px 0 8px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dr-source {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  max-width: 100%;\n  min-width: 0;\n  padding: 4px 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.dr-sourceLabel {\n  flex: none;\n}\n\n.dr-sourcePath {\n  min-width: 0;\n  overflow: hidden;\n  color: var(--dsw-alias-label-primary);\n  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n  font-size: 11.5px;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  direction: ltr;\n  unicode-bidi: plaintext;\n}\n\n.dr-headerActions {\n  display: flex;\n  flex: none;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 9px;\n}\n\n.dr-acq {\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  padding: 16px 18px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1));\n  border-radius: 14px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-acqHead {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px 16px;\n}\n\n.dr-acqIdentity {\n  display: flex;\n  flex: 1 1 420px;\n  align-items: flex-start;\n  gap: 11px;\n  min-width: 0;\n}\n\n.dr-acqIcon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, transparent);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-acqHeading {\n  min-width: 0;\n}\n\n.dr-acqTitle {\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 600;\n}\n\n.dr-acqSubtitle {\n  margin: 1px 0 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12.5px;\n  line-height: 1.55;\n}\n\n.dr-acqForm {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  gap: 10px 14px;\n  padding-top: 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.dr-acqField {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n}\n\n.dr-acqField--wide {\n  grid-column: 1 / -1;\n}\n\n.dr-acqLabel {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  color: var(--dsw-alias-label-primary);\n  font-size: 12.5px;\n  font-weight: 500;\n  line-height: 1.5;\n}\n\n.dr-acqRequired {\n  color: var(--dsw-alias-state-error-primary);\n  font-weight: 600;\n}\n\n.dr-acqInput {\n  width: 100%;\n  height: 36px;\n  padding: 0 10px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  outline: none;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dr-acqInput--area {\n  height: auto;\n  min-height: 58px;\n  padding: 8px 10px;\n  line-height: 1.6;\n  resize: vertical;\n}\n\n.dr-acqInput::placeholder {\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.85;\n}\n\n.dr-acqInput:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-acqInput:focus {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);\n}\n\n.dr-acqInput:disabled {\n  opacity: 0.6;\n}\n\n.dr-acqFieldHint {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n.dr-acqFormActions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  grid-column: 1 / -1;\n  gap: 8px 12px;\n}\n\n.dr-acqSummary {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 9px 16px;\n  padding: 11px 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-acqSummaryText {\n  flex: 1 1 280px;\n  min-width: 0;\n}\n\n.dr-acqSummaryProduct {\n  margin: 0;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n}\n\n.dr-acqSummaryMeta {\n  margin: 2px 0 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n  overflow-wrap: anywhere;\n}\n\n.dr-acqStatus {\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  padding: 10px 11px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  background: var(--dsw-alias-bg-layer-1);\n  font-size: 12.5px;\n}\n\n.dr-acqStatus--active {\n  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1));\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-acqStatus--success {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 30%, var(--dsw-alias-border-l1));\n  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 6%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-acqStatus--error {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 32%, var(--dsw-alias-border-l1));\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 6%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-acqStatusIcon {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  min-width: 18px;\n  height: 20px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.dr-acqStatus--active .dr-acqStatusIcon {\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-acqStatus--success .dr-acqStatusIcon {\n  color: var(--dsw-alias-state-success-primary);\n}\n\n.dr-acqStatus--error .dr-acqStatusIcon {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-acqStatusBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.dr-acqStatusText {\n  margin: 0;\n  color: var(--dsw-alias-label-primary);\n  font-weight: 500;\n  line-height: 1.6;\n  overflow-wrap: anywhere;\n}\n\n.dr-acqStatusHint {\n  margin: 3px 0 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n}\n\n.dr-acqBanner {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 8px 10px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 32%, var(--dsw-alias-border-l1));\n  border-radius: 9px;\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 6%, var(--dsw-alias-bg-layer-1));\n  color: var(--dsw-alias-label-primary);\n  font-size: 12.5px;\n  line-height: 1.55;\n}\n\n.dr-acqBanner > svg {\n  flex: none;\n  margin-top: 2px;\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-acqBannerText {\n  flex: 1;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.dr-acqUsage {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n.dr-acqLoading {\n  margin: 0;\n}\n\n.dr-sync {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.dr-syncDot {\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dsw-alias-state-success-primary);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 18%, transparent);\n}\n\n.dr-syncDot--warn {\n  background: var(--dsw-alias-state-warn-primary);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 18%, transparent);\n}\n\n.dr-syncDot--loading {\n  background: var(--dsw-alias-state-idle-primary);\n  box-shadow: none;\n}\n\n.dr-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.dr-button:hover {\n  border-color: var(--dsw-alias-border-l2);\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-button:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n\n.dr-button:disabled:hover {\n  border-color: var(--dsw-alias-border-l1);\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-button--primary {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-button--primary:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  opacity: 0.88;\n}\n\n.dr-button--primary:disabled:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n}\n\n.dr-linkButton {\n  padding: 3px 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 12px;\n  line-height: 1.4;\n  cursor: pointer;\n}\n\n.dr-linkButton:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n}\n\n.dr-linkButton:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n\n.dr-spinner {\n  display: inline-block;\n  flex: none;\n  width: 13px;\n  height: 13px;\n  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);\n  border-top-color: currentColor;\n  border-radius: 50%;\n  animation: dr-spin 0.8s linear infinite;\n}\n\n.dr-loadingBar {\n  position: relative;\n  flex: none;\n  height: 3px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n}\n\n.dr-loadingBar::after {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: -35%;\n  width: 35%;\n  border-radius: inherit;\n  background: var(--dsw-alias-brand-primary);\n  content: '';\n  animation: dr-indeterminate 1.25s ease-in-out infinite;\n}\n\n@keyframes dr-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n@keyframes dr-indeterminate {\n  from {\n    left: -35%;\n  }\n\n  to {\n    left: 100%;\n  }\n}\n\n.dr-kpis {\n  display: grid;\n  flex: none;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px;\n}\n\n.dr-kpi {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n  padding: 12px 14px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-kpiLabel {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n}\n\n.dr-kpiDot {\n  flex: none;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--dsw-alias-state-idle-primary);\n}\n\n.dr-kpiDot--warn {\n  background: var(--dsw-alias-state-warn-primary);\n}\n\n.dr-kpiDot--success {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n.dr-kpiDot--brand {\n  background: var(--dsw-alias-brand-primary);\n}\n\n.dr-kpiValue {\n  font-size: 26px;\n  line-height: 34px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.02em;\n}\n\n.dr-kpiHint {\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-filters {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  gap: 11px;\n  padding: 12px 14px 14px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-filtersHead {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px 10px;\n}\n\n.dr-filtersTitleWrap {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 8px;\n  min-width: 0;\n}\n\n.dr-filtersTitle {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-filtersCount {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n\n.dr-chipGroups {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 11px 18px;\n  align-items: start;\n}\n\n.dr-chipGroup {\n  min-width: 0;\n}\n\n.dr-chipGroupLabel {\n  margin-bottom: 5px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.dr-chipRow {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.dr-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 26px;\n  padding: 0 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 12px;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.dr-chip:hover {\n  border-color: var(--dsw-alias-border-l2);\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, var(--dsw-alias-bg-layer-2));\n}\n\n.dr-chip--active {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-chip--active:hover {\n  border-color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-label-primary);\n}\n\n.dr-chipCount {\n  min-width: 20px;\n  padding: 2px 5px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1.4;\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n.dr-chip--active .dr-chipCount {\n  background: color-mix(in srgb, var(--dsw-alias-bg-base) 20%, transparent);\n  color: var(--dsw-alias-bg-base);\n}\n\n.dr-errorBanner {\n  display: flex;\n  flex: none;\n  align-items: flex-start;\n  gap: 9px;\n  padding: 10px 12px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12.5px;\n  line-height: 1.6;\n}\n\n.dr-errorBanner > .dr-errorBannerText {\n  flex: 1;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.dr-errorBanner .dr-linkButton {\n  flex: none;\n  color: inherit;\n}\n\n.dr-errorBanner .dr-linkButton:hover {\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);\n}\n\n.dr-initialError {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 9px;\n  min-height: 320px;\n  padding: 26px 20px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n  text-align: center;\n}\n\n.dr-initialErrorIcon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 3px;\n  border-radius: 50%;\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-workspace {\n  display: grid;\n  flex: none;\n  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.45fr);\n  gap: 14px;\n  height: clamp(500px, 58vh, 760px);\n  min-height: 500px;\n  align-items: stretch;\n}\n\n.dr-card {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  min-height: 0;\n  overflow: hidden;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 14px;\n  background: var(--dsw-alias-bg-layer-1);\n}\n\n.dr-cardHeader {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  gap: 10px;\n  padding: 14px 14px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.dr-search {\n  position: relative;\n  display: flex;\n  align-items: center;\n}\n\n.dr-searchIcon {\n  position: absolute;\n  left: 10px;\n  display: flex;\n  color: var(--dsw-alias-label-secondary);\n  pointer-events: none;\n}\n\n.dr-input {\n  width: 100%;\n  height: 36px;\n  padding: 0 34px 0 33px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  outline: none;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n}\n\n.dr-input::placeholder {\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.85;\n}\n\n.dr-input:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-input:focus {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);\n}\n\n.dr-searchClear {\n  position: absolute;\n  right: 4px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n.dr-searchClear:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-listTools {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 7px 10px;\n  min-width: 0;\n}\n\n.dr-resultCount {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-sort {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n}\n\n.dr-selectWrap {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  min-width: 0;\n}\n\n.dr-selectArrow {\n  position: absolute;\n  right: 8px;\n  display: flex;\n  color: var(--dsw-alias-label-secondary);\n  pointer-events: none;\n}\n\n.dr-select {\n  max-width: 100%;\n  height: 32px;\n  padding: 0 28px 0 10px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  outline: none;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.2;\n  cursor: pointer;\n  appearance: none;\n  -webkit-appearance: none;\n}\n\n.dr-select--compact {\n  height: 28px;\n  padding: 0 26px 0 8px;\n  font-size: 12px;\n}\n\n.dr-select:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-select:focus-visible {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);\n}\n\n.dr-select:disabled {\n  opacity: 0.55;\n  cursor: default;\n}\n\n.dr-select option {\n  background: var(--dsw-alias-bg-layer-1);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-listRegion {\n  flex: 1;\n  min-height: 0;\n  overflow: auto;\n  padding: 8px;\n  scrollbar-gutter: stable;\n}\n\n.dr-list {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.dr-listItem {\n  margin: 0;\n  padding: 0;\n}\n\n.dr-item {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  width: 100%;\n  min-width: 0;\n  padding: 10px 10px 10px 11px;\n  border: 1px solid transparent;\n  border-left: 3px solid transparent;\n  border-radius: 10px;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n\n.dr-item:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);\n}\n\n.dr-item--selected {\n  border-color: var(--dsw-alias-border-l1);\n  border-left-color: var(--dsw-alias-brand-primary);\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-item--selected:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-1));\n}\n\n.dr-itemTop {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  min-width: 0;\n}\n\n.dr-itemTitle {\n  display: -webkit-box;\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.45;\n  font-weight: 500;\n  overflow-wrap: anywhere;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n\n.dr-itemScore {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.4;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-itemScoreValue {\n  min-width: 20px;\n  color: var(--dsw-alias-label-primary);\n  font-weight: 500;\n  text-align: right;\n}\n\n.dr-itemSnippet {\n  display: -webkit-box;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12.5px;\n  line-height: 1.55;\n  overflow-wrap: anywhere;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n}\n\n.dr-itemMeta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px 6px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.45;\n}\n\n.dr-itemChannel {\n  margin-left: auto;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.dr-grade {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 6px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1;\n  font-weight: 600;\n}\n\n.dr-grade--large {\n  width: 30px;\n  height: 30px;\n  border-radius: 8px;\n  font-size: 13px;\n}\n\n.dr-badge--success,\n.dr-grade--success {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent);\n  color: var(--dsw-alias-state-success-primary);\n}\n\n.dr-badge--warn,\n.dr-grade--warn {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 11%, transparent);\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.dr-badge--error,\n.dr-grade--error {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 11%, transparent);\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-badge--brand,\n.dr-grade--brand {\n  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 22%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-badge--idle,\n.dr-grade--idle {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-idle-primary) 28%, transparent);\n  background: color-mix(in srgb, var(--dsw-alias-state-idle-primary) 10%, transparent);\n  color: var(--dsw-alias-state-idle-primary);\n}\n\n.dr-empty {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  min-height: 190px;\n  padding: 30px 20px;\n  color: var(--dsw-alias-label-secondary);\n  text-align: center;\n}\n\n.dr-emptyIcon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  margin-bottom: 3px;\n  border-radius: 50%;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-emptyTitle {\n  margin: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 14px;\n  line-height: 1.5;\n  font-weight: 500;\n}\n\n.dr-emptyHint {\n  max-width: 380px;\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12.5px;\n  line-height: 1.65;\n}\n\n.dr-detail {\n  display: flex;\n  flex: 1;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.dr-detailScroll {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 15px;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  padding: 18px 20px 26px;\n  scrollbar-gutter: stable;\n}\n\n.dr-detailHead {\n  display: flex;\n  align-items: flex-start;\n  gap: 14px;\n  min-width: 0;\n}\n\n.dr-detailTitleWrap {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  gap: 7px;\n  min-width: 0;\n}\n\n.dr-badgeRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n}\n\n.dr-detailTitle {\n  margin: 0;\n  font-size: 18px;\n  line-height: 1.5;\n  font-weight: 600;\n  letter-spacing: -0.01em;\n  overflow-wrap: anywhere;\n}\n\n.dr-metaRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px 12px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dr-metaItem {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 4px;\n  max-width: 100%;\n  min-width: 0;\n}\n\n.dr-metaLabel {\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.82;\n}\n\n.dr-metaValue {\n  max-width: 240px;\n  overflow: hidden;\n  color: var(--dsw-alias-label-secondary);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.dr-openLink {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 6px;\n  border-radius: 6px;\n  color: var(--dsw-alias-brand-primary);\n  font-size: 12px;\n  line-height: 1.4;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n.dr-openLink:hover {\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n  text-decoration: underline;\n}\n\n.dr-scoreBox {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  align-items: center;\n  gap: 2px;\n  width: 78px;\n  padding: 9px 8px 8px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 12px;\n  background: var(--dsw-alias-bg-layer-2);\n  text-align: center;\n}\n\n.dr-scoreValue {\n  font-size: 27px;\n  line-height: 32px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.02em;\n}\n\n.dr-scoreCaption {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 10.5px;\n  line-height: 1.35;\n}\n\n.dr-follow {\n  display: flex;\n  flex-direction: column;\n  gap: 11px;\n  padding: 13px 14px 14px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, var(--dsw-alias-border-l1));\n  border-radius: 12px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, var(--dsw-alias-bg-layer-2));\n}\n\n.dr-followHead {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.dr-followHeadIcon {\n  display: inline-flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-followTitle {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-followTop {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  gap: 9px 14px;\n}\n\n.dr-field {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  min-width: 0;\n}\n\n.dr-field--status {\n  flex: 0 1 190px;\n  min-width: 160px;\n}\n\n.dr-field--note {\n  width: 100%;\n}\n\n.dr-label {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.4;\n}\n\n.dr-help {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.dr-statusHelp {\n  flex: 1 1 220px;\n  min-width: 180px;\n  padding-bottom: 5px;\n}\n\n.dr-noteHead {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n\n.dr-counter {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11px;\n  line-height: 1.5;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-textarea {\n  display: block;\n  width: 100%;\n  min-height: 78px;\n  padding: 9px 10px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  outline: none;\n  background: var(--dsw-alias-bg-base);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.65;\n  resize: vertical;\n}\n\n.dr-textarea::placeholder {\n  color: var(--dsw-alias-label-secondary);\n  opacity: 0.85;\n}\n\n.dr-textarea:hover {\n  border-color: var(--dsw-alias-border-l2);\n}\n\n.dr-textarea:focus {\n  border-color: var(--dsw-alias-brand-primary);\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);\n}\n\n.dr-textarea:disabled {\n  opacity: 0.6;\n}\n\n.dr-followFooter {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 9px 12px;\n}\n\n.dr-followFooter .dr-help {\n  flex: 1 1 230px;\n}\n\n.dr-section {\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  min-width: 0;\n  padding-top: 14px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.dr-sectionTitle {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.5;\n  font-weight: 600;\n}\n\n.dr-sectionIcon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-kv {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.dr-k {\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.5;\n}\n\n.dr-v {\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.65;\n  overflow-wrap: anywhere;\n}\n\n.dr-quote {\n  margin: 0;\n  padding: 10px 12px;\n  border-left: 3px solid var(--dsw-alias-brand-primary);\n  border-radius: 0 8px 8px 0;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.75;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-muted {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n.dr-sectionHint {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.55;\n}\n\n.dr-reasons {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  margin: 0;\n  padding-left: 18px;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.65;\n}\n\n.dr-reasons li::marker {\n  color: var(--dsw-alias-brand-primary);\n}\n\n.dr-signalRow {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.dr-signal {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 24px;\n  padding: 0 7px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 7px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.dr-signalValue {\n  color: var(--dsw-alias-label-primary);\n  font-weight: 500;\n  font-variant-numeric: tabular-nums;\n}\n\n.dr-signal--negative .dr-signalValue {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-tagRow {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 5px;\n}\n\n.dr-tag {\n  display: inline-flex;\n  align-items: center;\n  height: 22px;\n  padding: 0 7px;\n  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);\n  border-radius: 6px;\n  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);\n  color: var(--dsw-alias-label-primary);\n  font-size: 11.5px;\n  white-space: nowrap;\n}\n\n.dr-inlineMeta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px 12px;\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 12px;\n  line-height: 1.55;\n}\n\n.dr-replyGroup {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dr-reply {\n  padding: 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  background: var(--dsw-alias-bg-layer-2);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13.5px;\n  line-height: 1.75;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-contactGrid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 7px;\n}\n\n.dr-contact {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n  padding: 7px 9px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-contactLabel {\n  flex: none;\n  min-width: 44px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n}\n\n.dr-contactValue {\n  min-width: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.55;\n  text-decoration: none;\n  overflow-wrap: anywhere;\n}\n\na.dr-contactValue:hover {\n  color: var(--dsw-alias-brand-primary);\n  text-decoration: underline;\n}\n\n.dr-noteRaw {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 9px 11px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: 9px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-noteRow {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n  min-width: 0;\n}\n\n.dr-noteRow--timed {\n  margin-top: 6px;\n  padding-top: 6px;\n  border-top: 1px dashed var(--dsw-alias-border-l1);\n}\n\n.dr-noteRow--timed:first-child {\n  margin-top: 0;\n  padding-top: 0;\n  border-top: 0;\n}\n\n.dr-noteTime {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  gap: 4px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 11.5px;\n  line-height: 1.65;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.dr-noteText {\n  flex: 1;\n  min-width: 0;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 1.7;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n.dr-enrich {\n  display: grid;\n  gap: 5px;\n  padding: 9px 11px;\n  border: 1px dashed var(--dsw-alias-border-l2);\n  border-radius: 8px;\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.dr-toast {\n  position: fixed;\n  right: 22px;\n  bottom: 22px;\n  z-index: 1000;\n  display: flex;\n  align-items: flex-start;\n  gap: 9px;\n  max-width: min(430px, calc(100vw - 32px));\n  padding: 10px 11px 10px 12px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: 11px;\n  background: var(--dsw-alias-bg-overlay);\n  color: var(--dsw-alias-label-primary);\n  box-shadow: 0 14px 36px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);\n  font-size: 13px;\n  line-height: 1.55;\n}\n\n.dr-toast--error {\n  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 35%, var(--dsw-alias-border-l1));\n}\n\n.dr-toastIcon {\n  display: flex;\n  flex: none;\n  margin-top: 2px;\n  color: var(--dsw-alias-state-success-primary);\n}\n\n.dr-toast--error .dr-toastIcon {\n  color: var(--dsw-alias-state-error-primary);\n}\n\n.dr-toastMessage {\n  flex: 1;\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n\n.dr-toastClose {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n.dr-toastClose:hover {\n  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);\n  color: var(--dsw-alias-label-primary);\n}\n\n.dr-navGlyph {\n  display: block;\n  overflow: visible;\n}\n\n@media (max-width: 900px) {\n  .dr-kpis {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .dr-workspace {\n    grid-template-columns: 1fr;\n    height: auto;\n    min-height: 0;\n  }\n\n  .dr-listCard {\n    height: 460px;\n  }\n\n  .dr-detailCard {\n    height: clamp(540px, 72vh, 760px);\n  }\n}\n\n@media (max-width: 560px) {\n  .dr-content {\n    padding-right: 16px;\n    padding-left: 16px;\n  }\n\n  .dr-acq {\n    padding: 13px;\n  }\n\n  .dr-acqForm {\n    grid-template-columns: 1fr;\n  }\n\n  .dr-acqField--wide {\n    grid-column: auto;\n  }\n\n  .dr-acqStatus {\n    flex-wrap: wrap;\n  }\n\n  .dr-kpis {\n    gap: 8px;\n  }\n\n  .dr-kpi {\n    padding: 10px 12px;\n  }\n\n  .dr-kpiValue {\n    font-size: 24px;\n    line-height: 30px;\n  }\n\n  .dr-detailScroll {\n    padding: 14px 14px 22px;\n  }\n\n  .dr-detailHead {\n    flex-wrap: wrap;\n  }\n\n  .dr-scoreBox {\n    flex-direction: row;\n    align-items: center;\n    justify-content: flex-start;\n    width: 100%;\n    padding: 7px 10px;\n    gap: 8px;\n    text-align: left;\n  }\n\n  .dr-scoreValue {\n    font-size: 24px;\n    line-height: 28px;\n  }\n\n  .dr-contactGrid {\n    grid-template-columns: 1fr;\n  }\n\n  .dr-toast {\n    right: 12px;\n    bottom: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dr-spinner,\n  .dr-loadingBar::after {\n    animation: none;\n  }\n\n  .dr-loadingBar::after {\n    left: 32%;\n    width: 36%;\n  }\n}\n";
 
     const zh = {
       'panel.label': '需求雷达',
       'page.title': '需求雷达获客工作台',
-      'page.subtitle': '直接读写本机真实线索库，让命令行与工作台保持一致',
+      'page.subtitle': '一键获客、查看并跟进线索，直接读写本机真实线索库',
+      'acq.title': '一键获客',
+      'acq.subtitle': '填写产品画像，DSH 会自动加载 demand-radar、联网搜索，并把线索写回工作台。',
+      'acq.usage': '由你在 DSH 中配置的模型和联网搜索执行；画像会发送给这些服务。不会自动发送任何消息。',
+      'acq.loading': '正在读取产品画像…',
+      'acq.saved': '已保存画像：{product}',
+      'acq.savedMeta': '{customer} · {count} 个关键词',
+      'acq.edit': '填写 / 修改画像',
+      'acq.collapse': '收起画像',
+      'acq.start': '开始获客',
+      'acq.again': '再跑一轮',
+      'acq.starting': '正在启动…',
+      'acq.cancel': '取消本轮',
+      'acq.cancelling': '正在停止…',
+      'acq.profileError': '产品画像读取异常：{message}',
+      'acq.status.starting': '正在为本次获客创建会话…',
+      'acq.status.running': '正在后台搜索、复核并入库，耗时可能几分钟。你可以继续使用工作台。',
+      'acq.status.cancelling': '正在停止本轮获客…',
+      'acq.status.completed': '本轮获客已结束，线索列表会自动刷新。',
+      'acq.status.completedNew': '本轮获客已结束，新增 {count} 条线索；列表会自动刷新。',
+      'acq.status.completedNone': '本轮获客已结束，没有发现新增线索。',
+      'acq.status.cancelled': '本轮获客已取消，期间已写入的线索仍会保留。',
+      'acq.status.failed': '本轮获客没有正常完成。',
+      'acq.status.session': '搜索步骤和最终总结在左侧“未分组”里的会话“{title}”中；若停在等待确认，请在该会话继续。',
+      'acq.status.available': '完整步骤和总结在左侧获客会话中查看。',
+      'acq.field.productName': '产品 / 服务名称',
+      'acq.field.productDesc': '产品说明（功能 + 场景）',
+      'acq.field.valueProp': '核心价值 / 差异点',
+      'acq.field.customerProfile': '目标客户是谁',
+      'acq.field.keywords': '客户会搜的关键词',
+      'acq.field.regions': '目标地区',
+      'acq.required': '必填',
+      'acq.placeholder.productName': '例如：AI 客服机器人',
+      'acq.placeholder.productDesc': '一句话说明你卖什么、解决什么问题',
+      'acq.placeholder.valueProp': '可选：客户为什么选你',
+      'acq.placeholder.customerProfile': '例如：跨境电商独立站卖家、客服团队 1–10 人',
+      'acq.placeholder.keywords': '用逗号分隔，例如：AI 客服, 客服自动化, AI customer support',
+      'acq.placeholder.regions': '可选：中国大陆, 东南亚',
+      'acq.hint.keywords': '用逗号分隔；这些词会用于生成中英文搜索计划。',
+      'acq.hint.regions': '可选；多个地区用逗号分隔。',
+      'acq.error.required': '请先填写：{fields}',
+      'acq.error.run': '获客任务失败：{message}',
+      'acq.error.start': '无法启动获客：{message}',
+      'acq.error.cancel': '无法取消：{message}',
+      'acq.error.refresh': '获客状态读取失败：{message}',
       'source.label': '唯一数据源',
       'sync.loading': '正在读取线索库…',
       'sync.ok': '已同步',
@@ -96,7 +141,7 @@ window.__ModuleLoader__.load({
       'list.emptyTitle': '暂无符合条件的线索',
       'list.emptyHint': '调整搜索或筛选条件后再试。',
       'list.emptyAllTitle': '线索库中没有线索',
-      'list.emptyAllHint': '运行 demand-radar 导入或复核线索后，这里会自动出现。',
+      'list.emptyAllHint': '点击上方“开始获客”，或运行 demand-radar 导入线索后，这里会自动出现。',
       'list.clearFilters': '清除搜索与筛选',
       'list.loading': '正在读取线索…',
       'list.itemAria': '查看线索：{title}',
@@ -185,7 +230,51 @@ window.__ModuleLoader__.load({
     const en = {
       'panel.label': 'Demand Radar',
       'page.title': 'Demand Radar workbench',
-      'page.subtitle': 'Read and update the real lead store on this computer',
+      'page.subtitle': 'Start acquisition, review leads, and follow up against the real local lead store',
+      'acq.title': 'One-click acquisition',
+      'acq.subtitle': 'Fill in your product profile. DSH loads demand-radar, searches the web, and writes leads back to this workbench.',
+      'acq.usage': 'Runs on the model and web search configured in DSH; the profile is sent to those services. Nothing is sent to prospects automatically.',
+      'acq.loading': 'Loading the saved product profile…',
+      'acq.saved': 'Saved profile: {product}',
+      'acq.savedMeta': '{customer} · {count} keywords',
+      'acq.edit': 'Edit profile',
+      'acq.collapse': 'Hide profile',
+      'acq.start': 'Start acquisition',
+      'acq.again': 'Run again',
+      'acq.starting': 'Starting…',
+      'acq.cancel': 'Cancel run',
+      'acq.cancelling': 'Stopping…',
+      'acq.profileError': 'Could not read the product profile: {message}',
+      'acq.status.starting': 'Creating a session for this acquisition run…',
+      'acq.status.running': 'Searching, reviewing, and importing in the background. This can take a few minutes; you can keep using the workbench.',
+      'acq.status.cancelling': 'Stopping this acquisition run…',
+      'acq.status.completed': 'This run has ended. The lead list refreshes automatically.',
+      'acq.status.completedNew': 'This run has ended with {count} new leads; the list refreshes automatically.',
+      'acq.status.completedNone': 'This run has ended with no new leads.',
+      'acq.status.cancelled': 'This run was cancelled. Leads already written are kept.',
+      'acq.status.failed': 'This acquisition run did not finish successfully.',
+      'acq.status.session': 'Search steps and the final summary are in the session "{title}" under Ungrouped on the left. If it is waiting for confirmation, continue there.',
+      'acq.status.available': 'See the left acquisition session for the full steps and summary.',
+      'acq.field.productName': 'Product or service name',
+      'acq.field.productDesc': 'Product description (function and use case)',
+      'acq.field.valueProp': 'Core value or differentiator',
+      'acq.field.customerProfile': 'Who is the target customer?',
+      'acq.field.keywords': 'Keywords customers search for',
+      'acq.field.regions': 'Target regions',
+      'acq.required': 'Required',
+      'acq.placeholder.productName': 'e.g. AI customer support bot',
+      'acq.placeholder.productDesc': 'One sentence about what you sell and the problem it solves',
+      'acq.placeholder.valueProp': 'Optional: why customers choose you',
+      'acq.placeholder.customerProfile': 'e.g. cross-border store owners, 1–10 person support teams',
+      'acq.placeholder.keywords': 'Comma-separated, e.g. AI support, customer service automation',
+      'acq.placeholder.regions': 'Optional: Mainland China, Southeast Asia',
+      'acq.hint.keywords': 'Comma-separated; used to generate Chinese and English search plans.',
+      'acq.hint.regions': 'Optional; separate multiple regions with commas.',
+      'acq.error.required': 'Please fill in: {fields}',
+      'acq.error.run': 'Acquisition failed: {message}',
+      'acq.error.start': 'Could not start acquisition: {message}',
+      'acq.error.cancel': 'Could not cancel: {message}',
+      'acq.error.refresh': 'Could not read acquisition status: {message}',
       'source.label': 'Single data source',
       'sync.loading': 'Reading the lead store…',
       'sync.ok': 'Synced',
@@ -263,7 +352,7 @@ window.__ModuleLoader__.load({
       'list.emptyTitle': 'No leads match these criteria',
       'list.emptyHint': 'Adjust the search or filters and try again.',
       'list.emptyAllTitle': 'No leads yet',
-      'list.emptyAllHint': 'Leads imported or reviewed with demand-radar appear here automatically.',
+      'list.emptyAllHint': 'Click Start acquisition above, or run the demand-radar workflow; new leads will appear here.',
       'list.clearFilters': 'Clear search and filters',
       'list.loading': 'Reading leads…',
       'list.itemAria': 'View lead: {title}',
@@ -364,6 +453,25 @@ window.__ModuleLoader__.load({
       verdict: null,
       source: null,
       score: null,
+    });
+    const ACQ_EMPTY_PROFILE = Object.freeze({
+      productName: '',
+      productDesc: '',
+      valueProp: '',
+      customerProfile: '',
+      keywords: '',
+      regions: '',
+    });
+    const ACQ_REQUIRED_FIELDS = ['productName', 'productDesc', 'customerProfile', 'keywords'];
+    const ACQ_ACTIVE_PHASES = new Set(['starting', 'running', 'cancelling']);
+    const ACQ_PHASES = new Set([...ACQ_ACTIVE_PHASES, 'completed', 'failed', 'cancelled']);
+    const ACQ_FIELD_LIMITS = Object.freeze({
+      productName: 120,
+      productDesc: 2000,
+      valueProp: 1000,
+      customerProfile: 1000,
+      keywords: 2000,
+      regions: 500,
     });
     const CONTACT_FIELDS = [
       ['emails', 'email'],
@@ -628,6 +736,59 @@ window.__ModuleLoader__.load({
         dataUpdatedAt: text(payload.dataUpdatedAt) || null,
         generatedAt: text(payload.generatedAt) || null,
       };
+    }
+
+    function normalizeAcquisitionProfile(value) {
+      const profile = { ...ACQ_EMPTY_PROFILE };
+      if (isRecord(value)) {
+        for (const key of Object.keys(profile)) {
+          if (typeof value[key] === 'string') profile[key] = value[key];
+        }
+      }
+      return profile;
+    }
+
+    function normalizeAcquisitionRun(value) {
+      if (!isRecord(value) || typeof value.phase !== 'string' || !ACQ_PHASES.has(value.phase)) return null;
+      return {
+        id: text(value.id),
+        phase: value.phase,
+        startedAt: text(value.startedAt) || null,
+        finishedAt: text(value.finishedAt) || null,
+        sessionId: text(value.sessionId) || null,
+        sessionTitle: text(value.sessionTitle) || null,
+        productName: text(value.productName) || null,
+        error: text(value.error) || null,
+        newLeadCount: typeof value.newLeadCount === 'number' && Number.isFinite(value.newLeadCount)
+          ? value.newLeadCount
+          : null,
+      };
+    }
+
+    function normalizeAcquisitionPayload(payload) {
+      if (!isRecord(payload) || !isRecord(payload.profile)) {
+        const error = new Error('Invalid response');
+        error.name = 'ApiError';
+        error.code = 'INVALID_RESPONSE';
+        throw error;
+      }
+      return {
+        run: normalizeAcquisitionRun(payload.run),
+        profile: normalizeAcquisitionProfile(payload.profile),
+        profileError: text(payload.profileError) || null,
+      };
+    }
+
+    function acquisitionProfileReady(profile) {
+      return ACQ_REQUIRED_FIELDS.every(field => typeof profile[field] === 'string' && profile[field].trim().length > 0);
+    }
+
+    function acquisitionKeywordCount(value) {
+      return text(value).split(/[,，;；\n]+/u).map(item => item.trim()).filter(Boolean).length;
+    }
+
+    function missingAcquisitionFields(profile, t) {
+      return ACQ_REQUIRED_FIELDS.filter(field => !text(profile[field]).trim()).map(field => t(`acq.field.${field}`));
     }
 
     function translateError(error, t) {
@@ -1295,6 +1456,418 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function AcquisitionPanel({ t }) {
+      const [form, setForm] = useState({ ...ACQ_EMPTY_PROFILE });
+      const [expanded, setExpanded] = useState(false);
+      const [profileLoaded, setProfileLoaded] = useState(false);
+      const [acquisition, setAcquisition] = useState({
+        loading: true,
+        run: null,
+        profileError: null,
+        error: null,
+      });
+      const [submitting, setSubmitting] = useState(false);
+      const [cancelling, setCancelling] = useState(false);
+      const [actionError, setActionError] = useState('');
+      const aliveRef = useRef(true);
+      const initializedRef = useRef(false);
+      const pollingRef = useRef(false);
+
+      const refresh = useCallback(async () => {
+        if (pollingRef.current) return;
+        pollingRef.current = true;
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+          if (!initializedRef.current) {
+            initializedRef.current = true;
+            setForm(next.profile);
+            setExpanded(!acquisitionProfileReady(next.profile));
+            setProfileLoaded(true);
+          }
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setAcquisition(previous => ({
+            ...previous,
+            loading: false,
+            error: t('acq.error.refresh', { message: translateError(error, t) }),
+          }));
+        } finally {
+          pollingRef.current = false;
+        }
+      }, [t]);
+
+      useEffect(() => {
+        aliveRef.current = true;
+        void refresh();
+        const tick = () => {
+          if (document.visibilityState !== 'hidden') void refresh();
+        };
+        const interval = window.setInterval(tick, POLL_MS);
+        const onVisibility = () => {
+          if (document.visibilityState === 'visible') void refresh();
+        };
+        window.addEventListener('focus', tick);
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+          aliveRef.current = false;
+          pollingRef.current = false;
+          window.clearInterval(interval);
+          window.removeEventListener('focus', tick);
+          document.removeEventListener('visibilitychange', onVisibility);
+        };
+      }, [refresh]);
+
+      const run = acquisition.run;
+      const active = Boolean(run && ACQ_ACTIVE_PHASES.has(run.phase));
+      const terminal = Boolean(run && !active);
+      const savedReady = acquisitionProfileReady(form);
+      const keywordCount = acquisitionKeywordCount(form.keywords);
+      const busy = submitting || cancelling;
+      const startLabel = submitting
+        ? t('acq.starting')
+        : terminal
+          ? t('acq.again')
+          : t('acq.start');
+
+      const updateField = useCallback((field, value) => {
+        setForm(previous => ({ ...previous, [field]: value }));
+        if (actionError) setActionError('');
+      }, [actionError]);
+
+      const startRun = useCallback(async () => {
+        if (active || submitting || cancelling) return;
+        const missing = missingAcquisitionFields(form, t);
+        if (missing.length > 0) {
+          setExpanded(true);
+          setActionError(t('acq.error.required', { fields: missing.join(', ') }));
+          return;
+        }
+        setActionError('');
+        setSubmitting(true);
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'start', profile: form }),
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+          setExpanded(Boolean(next.run && next.run.phase === 'failed'));
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setActionError(t('acq.error.start', { message: translateError(error, t) }));
+          void refresh();
+        } finally {
+          if (aliveRef.current) setSubmitting(false);
+        }
+      }, [active, cancelling, form, refresh, submitting, t]);
+
+      const cancelRun = useCallback(async () => {
+        if (!active || cancelling) return;
+        setActionError('');
+        setCancelling(true);
+        try {
+          const response = await fetch(ACQUISITION_API_PATH, {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'cancel' }),
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+          const payload = await parseJsonResponse(response);
+          const next = normalizeAcquisitionPayload(payload);
+          if (!aliveRef.current) return;
+          setAcquisition({ loading: false, run: next.run, profileError: next.profileError, error: null });
+        } catch (error) {
+          if (!aliveRef.current) return;
+          setActionError(t('acq.error.cancel', { message: translateError(error, t) }));
+          void refresh();
+        } finally {
+          if (aliveRef.current) setCancelling(false);
+        }
+      }, [active, cancelling, refresh, t]);
+
+      let statusText = '';
+      let statusIcon = 'clock';
+      let statusTone = 'muted';
+      if (run) {
+        if (run.phase === 'starting') {
+          statusText = t('acq.status.starting');
+          statusTone = 'active';
+        } else if (run.phase === 'running') {
+          statusText = t('acq.status.running');
+          statusTone = 'active';
+        } else if (run.phase === 'cancelling') {
+          statusText = t('acq.status.cancelling');
+          statusTone = 'active';
+        } else if (run.phase === 'completed') {
+          statusText = run.newLeadCount !== null && run.newLeadCount > 0
+            ? t('acq.status.completedNew', { count: run.newLeadCount })
+            : run.newLeadCount === 0
+              ? t('acq.status.completedNone')
+              : t('acq.status.completed');
+          statusTone = 'success';
+          statusIcon = 'check';
+        } else if (run.phase === 'cancelled') {
+          statusText = t('acq.status.cancelled');
+          statusIcon = 'inbox';
+        } else if (run.phase === 'failed') {
+          statusText = run.error
+            ? t('acq.error.run', { message: run.error })
+            : t('acq.status.failed');
+          statusTone = 'error';
+          statusIcon = 'alert';
+        }
+      }
+      const sessionHint = run && run.sessionId
+        ? t('acq.status.session', { title: run.sessionTitle || run.sessionId })
+        : '';
+
+      const statusBox = run
+        ? h(
+            'div',
+            {
+              className: `dr-acqStatus dr-acqStatus--${statusTone}`,
+              role: statusTone === 'error' ? 'alert' : 'status',
+              'aria-live': statusTone === 'error' ? 'assertive' : 'polite',
+            },
+            h(
+              'span',
+              { className: 'dr-acqStatusIcon', 'aria-hidden': true },
+              statusTone === 'active'
+                ? h('span', { className: 'dr-spinner' })
+                : h(Icon, { name: statusIcon, size: 17 }),
+            ),
+            h(
+              'div',
+              { className: 'dr-acqStatusBody' },
+              h('p', { className: 'dr-acqStatusText' }, statusText),
+              sessionHint ? h('p', { className: 'dr-acqStatusHint' }, sessionHint) : null,
+            ),
+            active && run.sessionId
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dr-button',
+                    disabled: cancelling,
+                    onClick: () => { void cancelRun(); },
+                  },
+                  h(Icon, { name: 'close', size: 13 }),
+                  cancelling ? t('acq.cancelling') : t('acq.cancel'),
+                )
+              : null,
+          )
+        : null;
+
+      const field = (name, options = {}) => {
+        const {
+          multiline = false,
+          rows = 2,
+          wide = false,
+          required = false,
+          hint = null,
+        } = options;
+        const inputProps = {
+          className: `dr-acqInput${multiline ? ' dr-acqInput--area' : ''}`,
+          value: form[name],
+          placeholder: t(`acq.placeholder.${name}`),
+          maxLength: ACQ_FIELD_LIMITS[name],
+          disabled: active || submitting,
+          'aria-required': required ? 'true' : undefined,
+          onChange: event => updateField(name, event.target.value),
+        };
+        return h(
+          'label',
+          { className: `dr-acqField${wide ? ' dr-acqField--wide' : ''}` },
+          h(
+            'span',
+            { className: 'dr-acqLabel' },
+            t(`acq.field.${name}`),
+            required
+              ? h('span', { className: 'dr-acqRequired', title: t('acq.required') }, '*')
+              : null,
+          ),
+          multiline
+            ? h('textarea', { ...inputProps, rows })
+            : h('input', { ...inputProps, type: 'text' }),
+          hint ? h('span', { className: 'dr-acqFieldHint' }, hint) : null,
+        );
+      };
+
+      const formBody = h(
+        'form',
+        {
+          className: 'dr-acqForm',
+          onSubmit: event => {
+            event.preventDefault();
+            void startRun();
+          },
+        },
+        field('productName', { required: true }),
+        field('regions'),
+        field('productDesc', { multiline: true, rows: 3, wide: true, required: true }),
+        field('valueProp', { multiline: true, rows: 2, wide: true }),
+        field('customerProfile', { multiline: true, rows: 2, wide: true, required: true }),
+        field('keywords', {
+          multiline: true,
+          rows: 2,
+          wide: true,
+          required: true,
+          hint: t('acq.hint.keywords'),
+        }),
+        h(
+          'div',
+          { className: 'dr-acqFormActions' },
+          h(
+            'button',
+            {
+              type: 'submit',
+              className: 'dr-button dr-button--primary',
+              disabled: active || busy,
+            },
+            h(Icon, { name: 'search', size: 14 }),
+            startLabel,
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dr-linkButton',
+              disabled: active || busy,
+              onClick: () => setExpanded(false),
+            },
+            t('acq.collapse'),
+          ),
+        ),
+      );
+
+      const summary = savedReady
+        ? h(
+            'div',
+            { className: 'dr-acqSummary' },
+            h(
+              'div',
+              { className: 'dr-acqSummaryText' },
+              h('p', { className: 'dr-acqSummaryProduct' }, t('acq.saved', { product: form.productName })),
+              h(
+                'p',
+                { className: 'dr-acqSummaryMeta' },
+                t('acq.savedMeta', { customer: form.customerProfile, count: keywordCount }),
+              ),
+            ),
+            !active
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dr-button dr-button--primary',
+                    disabled: busy,
+                    onClick: () => { void startRun(); },
+                  },
+                  h(Icon, { name: 'search', size: 14 }),
+                  startLabel,
+                )
+              : null,
+          )
+        : null;
+
+      const canEdit = profileLoaded;
+      return h(
+        'section',
+        { className: 'dr-acq', 'aria-label': t('acq.title') },
+        h(
+          'div',
+          { className: 'dr-acqHead' },
+          h(
+            'div',
+            { className: 'dr-acqIdentity' },
+            h('span', { className: 'dr-acqIcon', 'aria-hidden': true }, h(Icon, { name: 'search', size: 18 })),
+            h(
+              'div',
+              { className: 'dr-acqHeading' },
+              h('h2', { className: 'dr-acqTitle' }, t('acq.title')),
+              h('p', { className: 'dr-acqSubtitle' }, t('acq.subtitle')),
+            ),
+          ),
+          canEdit
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dr-linkButton',
+                  'aria-expanded': expanded,
+                  disabled: active || busy,
+                  onClick: () => setExpanded(previous => !previous),
+                },
+                expanded ? t('acq.collapse') : t('acq.edit'),
+              )
+            : null,
+        ),
+        acquisition.error
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h('span', { className: 'dr-acqBannerText' }, acquisition.error),
+              h(
+                'button',
+                { type: 'button', className: 'dr-linkButton', onClick: () => { void refresh(); } },
+                t('sync.retry'),
+              ),
+            )
+          : null,
+        acquisition.profileError
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h(
+                'span',
+                { className: 'dr-acqBannerText' },
+                t('acq.profileError', { message: acquisition.profileError }),
+              ),
+            )
+          : null,
+        actionError
+          ? h(
+              'div',
+              { className: 'dr-acqBanner', role: 'alert' },
+              h(Icon, { name: 'alert', size: 14 }),
+              h('span', { className: 'dr-acqBannerText' }, actionError),
+            )
+          : null,
+        statusBox,
+        expanded
+          ? formBody
+          : savedReady
+            ? summary
+            : !profileLoaded && acquisition.loading
+              ? h('p', { className: 'dr-muted dr-acqLoading' }, t('acq.loading'))
+              : null,
+        h('p', { className: 'dr-acqUsage' }, t('acq.usage')),
+      );
+    }
+
     function WorkbenchPage(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
       const [snapshot, setSnapshot] = useState(null);
@@ -1918,6 +2491,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'dr-content' },
             header,
+            h(AcquisitionPanel, { t }),
             !snapshot && sync.phase === 'loading'
               ? h(
                   Fragment,
